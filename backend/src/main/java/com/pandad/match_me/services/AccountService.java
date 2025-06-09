@@ -18,8 +18,7 @@ public class AccountService {
     }
 
     public Account saveAccount(Account account) {
-        System.out.println("Received: " + account);
-        System.out.println(account.getEmail());
+        
         return accountRepository.save(account);
     }
 
