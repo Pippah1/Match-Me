@@ -1,31 +1,19 @@
 import { useState } from 'react';
 
-const LoginForm = ({ onLogin, onCancel, onSwitchToRegister }) => {
+const LoginForm = ({ onLogin, onCancel, onSwitchToRegister, loading }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
-    
-    // Simulate login - replace with actual login logic later
-    try {
-      await new Promise(resolve => setTimeout(resolve, 800)); // Simulate API delay
-      
-      // In a real app, you would validate credentials here
-      if (email && password) {
-        onLogin({ email });
-      } else {
-        setError('Please enter both email and password');
-      }
-    } catch (err) {
-      setError('Login failed. Please try again.');
-    } finally {
-      setLoading(false);
+    if (!email || !password) {
+      setError('Please enter both email and password');
+      return;
     }
+
+    onLogin({ email, password });
   };
 
   return (

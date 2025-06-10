@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import '../../styles/auth.css';
 
-const RegisterForm = ({ onRegister, onCancel, onSwitchToLogin }) => {
+const RegisterForm = ({ onRegister, onCancel, onSwitchToLogin, loading }) => {
   const [formData, setFormData] = useState({
     username: '',
     email: '',
     password: '',
     confirmPassword: ''
   });
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const { username, email, password, confirmPassword } = formData;
@@ -19,30 +18,19 @@ const RegisterForm = ({ onRegister, onCancel, onSwitchToLogin }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
 
     // Validate form
     if (password !== confirmPassword) {
-      setLoading(false);
       return setError('Passwords do not match');
     }
 
     // Basic validation
     if (password.length < 6) {
-      setLoading(false);
       return setError('Password must be at least 6 characters');
     }
 
-    // Simulate registration process
-    try {
-      await new Promise(resolve => setTimeout(resolve, 800)); // Simulate API delay
-      onRegister({ email, username });
-    } catch (err) {
-      setError('Registration failed. Please try again later.');
-    } finally {
-      setLoading(false);
-    }
+    onRegister({ username, email, password });
   };
 
   return (
@@ -101,7 +89,7 @@ const RegisterForm = ({ onRegister, onCancel, onSwitchToLogin }) => {
         </div>
         
         <div className="auth-buttons">
-          <button 
+          <button
             type="submit"
             className="auth-button"
             disabled={loading}
