@@ -4,17 +4,15 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 
 import com.pandad.match_me.models.Account;
-import com.pandad.match_me.services.AccountService;
+import com.pandad.match_me.service.AccountService;
 
 @RestController
+@RequestMapping("/api/accounts")
 public class AccountController {
     private final AccountService accountService;
 
@@ -22,14 +20,13 @@ public class AccountController {
         this.accountService = accountService;
     }
 
-    @PostMapping("/api/registration")
+    @PostMapping("/register")
     public ResponseEntity<?> createAccount(@RequestBody @Valid Account account) {
-        System.out.println("Received: " + account);
         Account savedAccount = accountService.saveAccount(account);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedAccount);
     }
 
-    @GetMapping("/api/accounts")
+    @GetMapping
     public ResponseEntity<List<Account>> getAllAccounts() {
         return ResponseEntity.ok(accountService.getAllAccounts());
     }

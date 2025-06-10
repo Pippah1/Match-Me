@@ -1,0 +1,27 @@
+.header-buttons {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: 15px 0;
+    font-size: 19px;
+    font-weight: bold;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    white-space: nowrap;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.header-button {
+    color: pink;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 19px;
+    font-weight: bold;
+    margin: 0;
+}

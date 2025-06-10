@@ -1,35 +1,96 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState, useEffect } from 'react';
+import './App.css';
+import Header from './header.jsx';
+import Footer from './footer.jsx';
+import AuthContainer from './components/auth/AuthContainer';
+import ProfileCarousel from './components/carousel/ProfileCarousel';
+import UserActions from './components/user/UserActions';
+import { getCurrentUser, logoutUser } from './components/service/authService.js'; // Fix the path
 
-function App() {
-  const [count, setCount] = useState(0)
+// Import the images directly
+import user1 from './images/user1.jpg';
+import user2 from './images/user2.jpg';
+import user3 from './images/user3.jpg';
+
+const images = [user1, user2, user3];
+
+const App = () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // Check if user is logged in on app load
+  useEffect(() => {
+    const checkLoginStatus = async () => {
+      const token = localStorage.getItem('authToken');
+      if (token) {
+        try {
+          // Validate the token with the backend
+          const userData = await getCurrentUser();
+          setUser(userData.user);
+          setIsLoggedIn(true);
+        } catch (err) {
+          // If token is invalid or expired, clear it
+          console.error('Auth token validation failed:', err);
+          logoutUser();
+        }
+      }
+      setLoading(false);
+    };
+
+    checkLoginStatus();
+  }, []);
+
+  const handleAccountButtonClick = () => {
+    if (isLoggedIn) {
+      // Handle profile view
+      alert('Profile view functionality coming soon!');
+    } else {
+      setShowAuth(true);
+    }
+  };
+
+  const handleLoginSuccess = (userData) => {
+    setUser(userData);
+    setIsLoggedIn(true);
+    setShowAuth(false);
+  };
+
+  const handleLogout = () => {
+    logoutUser();
+    setUser(null);
+    setIsLoggedIn(false);
+  };
+
+  // Show loading state while checking authentication
+  if (loading) {
+    return <div className="loading-spinner">Loading...</div>;
+  }
+
+  // Decide whether to show auth screen or main content
+  if (showAuth) {
+    return (
+      <AuthContainer
+        onLoginSuccess={handleLoginSuccess}
+        onCancelAuth={() => setShowAuth(false)}
+      />
+    );
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <div className="app-container">
+      <Header />
+      <ProfileCarousel images={images} />
+      <UserActions
+        isLoggedIn={isLoggedIn}
+        user={user}
+        onAccountClick={handleAccountButtonClick}
+        onLogout={handleLogout}
+      />
+      <Footer />
+    </div>
+  );
+};
 
-export default App
+export default App;
