@@ -5,8 +5,9 @@ import { Link } from "react-router";
 function Header() {
     return (
     <nav>
-      <Link to="/">Home</Link> | 
-      <Link to="/test">Test</Link>
+      <Link to="/">Hot Singles</Link> | 
+      <Link to="/test">Chats</Link>
+      <Link to="/somewhere">Account</Link>
     </nav>
   );
 }
