@@ -32,7 +32,7 @@ const App = () => {
           const userData = await getCurrentUser();
           setUser(userData.user);
           setIsLoggedIn(true);
-          navigate('/me');
+          navigate('/');
         } catch (err) {
           // If token is invalid or expired, clear it
           console.error('Auth token validation failed:', err);
@@ -59,14 +59,14 @@ const App = () => {
     setUser(userData);
     setIsLoggedIn(true);
     setShowAuth(false);
-    navigate('/me');
+    navigate('/');
   };
 
   const handleLogout = () => {
     logoutUser();
     setUser(null);
     setIsLoggedIn(false);
-    navigate('/');
+    navigate('/login');
   };
 
   // Show loading state while checking authentication

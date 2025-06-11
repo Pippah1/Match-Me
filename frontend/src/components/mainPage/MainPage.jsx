@@ -2,7 +2,10 @@ import Header from "../header/Header";
 
 const MainPage = () => {
     return (
-        <Header></Header>
+        <>
+            <Header></Header>
+            <h2>Main page</h2>
+        </>
     );
 }
 

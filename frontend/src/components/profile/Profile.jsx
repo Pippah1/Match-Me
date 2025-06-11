@@ -3,7 +3,10 @@ import Header from "../header/Header";
 const Profile = () => {
 
     return (
-        <Header></Header>
+        <>
+            <Header></Header>
+            <h2>Profile</h2>
+        </>
     );
 };
 
