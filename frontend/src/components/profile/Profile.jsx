@@ -1,10 +1,10 @@
 import Header from "../header/Header";
 
-const Hello = () => {
+const Profile = () => {
 
     return (
         <Header></Header>
     );
 };
 
-export default Hello;
+export default Profile;

@@ -10,7 +10,7 @@ function Header({ user, onAccountClick }) {
 
   const handleLogout = () => {
     logoutUser();
-    navigate('/');
+    navigate('/login');
   };
 
   return (
