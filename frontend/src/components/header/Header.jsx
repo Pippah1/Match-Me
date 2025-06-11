@@ -5,7 +5,7 @@ import LoggedUserActions from '../user/LoggedUserActions';
 import { logoutUser } from '../service/authService.js';
 import { useNavigate } from 'react-router';
 
-function Header({ user, onAccountClick }) {
+function Header() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -22,7 +22,6 @@ function Header({ user, onAccountClick }) {
     </nav>
 
     <LoggedUserActions
-      onAccountClick={onAccountClick}
       onLogout={handleLogout}
     />
   </header>

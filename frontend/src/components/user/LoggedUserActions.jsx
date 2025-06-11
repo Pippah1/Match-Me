@@ -1,12 +1,6 @@
-const LoggedUserActions = ({ onAccountClick, onLogout }) => {
+const LoggedUserActions = ({ onLogout }) => {
   return (
     <div className="account-button-container">
-        <button 
-          className="account-button" 
-          onClick={onAccountClick}
-        >
-            {`My Profile`}
-        </button>
         <button 
           className="account-button logout-button" 
           onClick={onLogout}
