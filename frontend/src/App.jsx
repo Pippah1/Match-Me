@@ -37,6 +37,7 @@ const App = () => {
           // If token is invalid or expired, clear it
           console.error('Auth token validation failed:', err);
           logoutUser();
+          navigate('/login');
         }
       }
       setLoading(false);
@@ -85,6 +86,7 @@ const App = () => {
 
   return (
     <div className="app-container">
+      <h1>Start finding your hot single now!</h1>
       <ProfileCarousel images={images} />
       <UserActions
         isLoggedIn={isLoggedIn}

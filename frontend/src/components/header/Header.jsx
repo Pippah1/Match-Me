@@ -16,7 +16,7 @@ function Header({ user, onAccountClick }) {
   return (
   <header className='header'>
     <nav>
-      <Link to="/">Hot Singles</Link> | 
+      <Link to="/">Main page</Link> | 
       <Link to="/me"> Profile</Link> |
       <Link to="/chat"> Chats</Link>
     </nav>

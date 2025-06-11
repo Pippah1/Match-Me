@@ -12,6 +12,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <Routes>
           <Route path="/" element={<App />} />
+          <Route path='/login' element={<App />}></Route>
+          <Route path='/register'></Route>
           <Route path="/me" element={<Me />} />
         </Routes>
       </AuthProvider>
