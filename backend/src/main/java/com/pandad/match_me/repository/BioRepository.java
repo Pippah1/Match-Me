@@ -1,0 +1,11 @@
+package com.pandad.match_me.repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.pandad.match_me.entity.Bio;
+
+public interface BioRepository extends JpaRepository<Bio, Long>{
+    Optional<Bio> findByUserId(Long userId);
+}
