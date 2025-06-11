@@ -1,20 +1,13 @@
 import React from 'react';
 import './styles/header.css'
+import { Link } from "react-router";
 
 function Header() {
     return (
-    <header className="header-buttons">
-      <button className="hbutton">
-        Hot singles
-      </button>
-      <button className="hbutton">
-        Chats
-      </button>
-      <button className="hbutton">
-        Account
-      </button>
-    </header>
-
-    );
+    <nav>
+      <Link to="/">Home</Link> | 
+      <Link to="/test">Test</Link>
+    </nav>
+  );
 }
 export default Header;
