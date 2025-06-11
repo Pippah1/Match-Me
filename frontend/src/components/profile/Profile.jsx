@@ -19,7 +19,7 @@ const Profile = () => {
     }, [navigate, loading, isLoggedIn])
 
     if (loading) {
-        return <div>Loading...</div>;
+        return <div className="loading-spinner">Loading...</div>;
     }
 
     return (

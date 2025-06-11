@@ -11,8 +11,10 @@ import { useNavigate } from 'react-router';
 import user1 from './images/user1.jpg';
 import user2 from './images/user2.jpg';
 import user3 from './images/user3.jpg';
+import user4 from './images/user4.jpg';
+import user5 from './images/user5.jpg';
 
-const images = [user1, user2, user3];
+const images = [user1, user2, user3, user4, user5];
 
 const App = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
