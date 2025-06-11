@@ -1,4 +1,4 @@
-package com.pandad.match_me.controller;
+package com.pandad.match_me.controllers;
 
 import com.pandad.match_me.dto.AuthRequest;
 import com.pandad.match_me.dto.AuthResponse;

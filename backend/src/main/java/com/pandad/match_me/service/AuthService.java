@@ -6,7 +6,6 @@ import com.pandad.match_me.dto.RegisterRequest;
 import com.pandad.match_me.dto.UserDTO;
 import com.pandad.match_me.entity.User;
 import com.pandad.match_me.repository.UserRepository;
-import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

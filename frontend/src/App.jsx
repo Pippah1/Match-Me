@@ -6,6 +6,7 @@ import ProfileCarousel from './components/carousel/ProfileCarousel';
 import UserActions from './components/user/UserActions';
 import { getCurrentUser, logoutUser } from './components/service/authService.js'; // Fix the path
 import { useNavigate } from 'react-router';
+import useAuthCheck from './components/auth//AuthChecker.jsx';
 
 // Import the images directly
 import user1 from './images/user1.jpg';
@@ -25,28 +26,13 @@ const App = () => {
   const navigate = useNavigate();
 
   // Check if user is logged in on app load
-  useEffect(() => {
-    const checkLoginStatus = async () => {
-      const token = localStorage.getItem('authToken');
-      if (token) {
-        try {
-          // Validate the token with the backend
-          const userData = await getCurrentUser();
-          setUser(userData.user);
-          setIsLoggedIn(true);
-          navigate('/');
-        } catch (err) {
-          // If token is invalid or expired, clear it
-          console.error('Auth token validation failed:', err);
-          logoutUser();
-          navigate('/login');
-        }
-      }
-      setLoading(false);
-    };
+  useAuthCheck({ setUser, setIsLoggedIn, setLoading });
 
-    checkLoginStatus();
-  }, []);
+  useEffect(() => {
+    if (!loading && isLoggedIn) {
+      navigate('/');
+    }
+  }, [navigate, loading, isLoggedIn])
 
   const handleAccountButtonClick = () => {
     if (isLoggedIn) {
