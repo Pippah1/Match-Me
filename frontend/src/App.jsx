@@ -86,7 +86,7 @@ const App = () => {
 
   return (
     <div className="app-container">
-      <h1>Start finding your hot single now!</h1>
+      <h1>Start finding your hot single woman now!</h1>
       <ProfileCarousel images={images} />
       <UserActions
         isLoggedIn={isLoggedIn}
