@@ -6,8 +6,8 @@ function Header() {
     return (
     <nav>
       <Link to="/">Hot Singles</Link> | 
-      <Link to="/test">Chats</Link>
-      <Link to="/somewhere">Account</Link>
+      <Link to="/test"> Chats</Link> | 
+      <Link to="/somewhere"> Account</Link>
     </nav>
   );
 }
