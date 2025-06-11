@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import './styles/App.css';
-import Header from './header.jsx';
-import Footer from './footer.jsx';
+import Footer from './components/footer/footer.jsx';
 import AuthContainer from './components/auth/AuthContainer';
 import ProfileCarousel from './components/carousel/ProfileCarousel';
 import UserActions from './components/user/UserActions';
 import { getCurrentUser, logoutUser } from './components/service/authService.js'; // Fix the path
+import { useNavigate } from 'react-router';
 
 // Import the images directly
 import user1 from './images/user1.jpg';
@@ -20,6 +20,8 @@ const App = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const navigate = useNavigate();
+
   // Check if user is logged in on app load
   useEffect(() => {
     const checkLoginStatus = async () => {
@@ -30,6 +32,7 @@ const App = () => {
           const userData = await getCurrentUser();
           setUser(userData.user);
           setIsLoggedIn(true);
+          navigate('/me');
         } catch (err) {
           // If token is invalid or expired, clear it
           console.error('Auth token validation failed:', err);
@@ -55,12 +58,14 @@ const App = () => {
     setUser(userData);
     setIsLoggedIn(true);
     setShowAuth(false);
+    navigate('/me');
   };
 
   const handleLogout = () => {
     logoutUser();
     setUser(null);
     setIsLoggedIn(false);
+    navigate('/');
   };
 
   // Show loading state while checking authentication
@@ -80,7 +85,6 @@ const App = () => {
 
   return (
     <div className="app-container">
-      <Header />
       <ProfileCarousel images={images} />
       <UserActions
         isLoggedIn={isLoggedIn}

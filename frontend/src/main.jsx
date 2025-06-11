@@ -1,7 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
-import Hello from './components/test/test.jsx'
+import Me from './components/profile/Profile.jsx'
 import './styles/index.css'
 import { BrowserRouter, Routes, Route } from "react-router";
 import AuthProvider from './context/AuthContext.jsx'
@@ -12,7 +12,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <Routes>
           <Route path="/" element={<App />} />
-          <Route path="/test" element={<Hello />} />
+          <Route path="/me" element={<Me />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
