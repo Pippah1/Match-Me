@@ -19,10 +19,12 @@ public class RecommendationsController {
     @Autowired
     public RecommendationsController(RecommendationService recommendationService) {
         this.recommendationService = recommendationService;
-    }
-
-    @GetMapping
+    }    @GetMapping
     public ResponseEntity<List<IdDTO>> getRecommendations(@AuthenticationPrincipal Long userId) {
+        if (userId == null) {
+            // If not authenticated, return public sample recommendations
+            return ResponseEntity.ok(recommendationService.getSampleRecommendations());
+        }
         return ResponseEntity.ok(recommendationService.getRecommendations(userId));
     }
     

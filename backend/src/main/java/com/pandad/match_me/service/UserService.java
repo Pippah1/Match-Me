@@ -8,6 +8,8 @@ import com.pandad.match_me.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+
 @Service
 public class UserService {
     
@@ -36,19 +38,21 @@ public class UserService {
         
         return new UserProfileDTO(
                 user.getId(),
-                user.getBio(),
-                user.getPictures()
+                user.getBio() != null ? user.getBio() : "",
+                user.getPictures() != null ? user.getPictures() : new ArrayList<>()
         );
-    }
-    
-    public UserBioDTO getUserBio(Long id) {
+    }    public UserBioDTO getUserBio(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         
+        String location = (user.getLocation() == null || user.getLocation().trim().isEmpty()) ? 
+                "Unknown location" : user.getLocation();
+                
         return new UserBioDTO(
                 user.getId(),
-                user.getAge(),
-                user.getLocation()
+                user.getAge() != null ? user.getAge() : 0,
+                location,
+                user.getInterests() != null ? user.getInterests() : null
         );
     }
 }

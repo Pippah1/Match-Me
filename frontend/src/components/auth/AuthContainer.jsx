@@ -36,11 +36,12 @@ const AuthContainer = ({ onLoginSuccess, onCancelAuth }) => {
       setLoading(false);
     }
   };
-
   const handleRegister = async (userData) => {
     try {
       setLoading(true);
       setError('');
+      
+      console.log('Attempting to register user:', userData.username);
       
       // Call the backend API for registration
       const response = await registerUser(
@@ -49,14 +50,25 @@ const AuthContainer = ({ onLoginSuccess, onCancelAuth }) => {
         userData.password
       );
       
+      console.log('Registration response:', response);
+      
+      if (!response || !response.token) {
+        throw new Error('Invalid response from server');
+      }
+      
       // Store the auth token in localStorage
       localStorage.setItem('authToken', response.token);
       localStorage.setItem('user', JSON.stringify(response.user));
       
+      console.log('Registration successful, redirecting to main page...');
+      
       // Notify the parent component of successful registration
       onLoginSuccess(response.user);
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.');
+      console.error('Registration error details:', err);
+      const errorMessage = err.response?.data?.message || 
+                          (err.message || 'Registration failed. Please try again.');
+      setError(errorMessage);
       // Don't call onLoginSuccess if registration failed
     } finally {
       setLoading(false);

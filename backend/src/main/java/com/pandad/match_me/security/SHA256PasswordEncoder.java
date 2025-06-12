@@ -23,10 +23,11 @@ public class SHA256PasswordEncoder implements PasswordEncoder {
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException("SHA-256 algorithm not available", e);
         }
-    }
-
-    @Override
+    }    @Override
     public boolean matches(CharSequence rawPassword, String encodedPassword) {
-        return encode(rawPassword).equals(encodedPassword);
+        String encoded = encode(rawPassword);
+        boolean matches = encoded.equals(encodedPassword);
+        System.out.println("Password matches: " + matches);
+        return matches;
     }
 }

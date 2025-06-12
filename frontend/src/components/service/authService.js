@@ -52,35 +52,74 @@ export const loginUser = async (email, password) => {
 // Register user
 export const registerUser = async (username, email, password) => {
   try {
-    return await apiRequest('/register', 'POST', { username, email, password });
+    console.log('Registering user:', { username, email });
+    // Using fetch directly to have more control over the request
+    const response = await fetch(`${API_URL}/register`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ username, email, password })
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      console.error('Registration failed:', errorData);
+      throw { 
+        response: { 
+          status: response.status, 
+          data: errorData 
+        } 
+      };
+    }
+    
+    const data = await response.json();
+    console.log('Registration successful');
+    return data;
   } catch (error) {
+    console.error('Registration error:', error);
     throw error;
   }
 };
 
 // Get current user
 export const getCurrentUser = async () => {
+  const token = localStorage.getItem('authToken');
+  
+  if (!token) {
+    throw new Error('No auth token found');
+  }
+  
   try {
-    return await apiRequest('/me', 'GET');
-  } catch (error) {
-    // If the auth endpoint fails, try the new users endpoint
+    // First try the auth endpoint
     try {
-      const userApiRequest = await fetch('http://localhost:8081/api/users/me', {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('authToken')}`
-        }
-      });
-      
-      if (!userApiRequest.ok) {
-        throw new Error('Failed to get current user');
-      }
-      
-      const userData = await userApiRequest.json();
-      return { user: userData };
-    } catch (userApiError) {
-      throw error; // Throw the original error if the fallback also fails
+      return await apiRequest('/me', 'GET');
+    } catch (authError) {
+      console.log('Auth endpoint failed, trying users endpoint');
     }
+    
+    // If auth endpoint fails, try users endpoint
+    const userResponse = await fetch('http://localhost:8081/api/users/me', {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    if (!userResponse.ok) {
+      const errorData = await userResponse.json().catch(() => ({}));
+      console.error('Users endpoint failed:', errorData);
+      throw new Error('Failed to validate user session');
+    }
+    
+    const userData = await userResponse.json();
+    return { user: userData };
+  } catch (error) {
+    console.error('All authentication endpoints failed');
+    // Clear invalid tokens
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('user');
+    throw error;
   }
 };
 

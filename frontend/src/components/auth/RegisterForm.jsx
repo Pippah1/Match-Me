@@ -15,12 +15,25 @@ const RegisterForm = ({ onRegister, onCancel, onSwitchToLogin, loading }) => {
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
     // Validate form
+    if (!username || username.trim() === '') {
+      return setError('Username is required');
+    }
+    
+    if (!email || email.trim() === '') {
+      return setError('Email is required');
+    }
+    
+    // Basic email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return setError('Please enter a valid email address');
+    }
+
     if (password !== confirmPassword) {
       return setError('Passwords do not match');
     }
@@ -30,7 +43,12 @@ const RegisterForm = ({ onRegister, onCancel, onSwitchToLogin, loading }) => {
       return setError('Password must be at least 6 characters');
     }
 
-    onRegister({ username, email, password });
+    try {
+      await onRegister({ username, email, password });
+    } catch (err) {
+      console.error('Registration error:', err);
+      setError(err.response?.data?.message || 'Registration failed. Please try again.');
+    }
   };
 
   return (

@@ -151,6 +151,24 @@ public class RecommendationService {
     }
     
     /**
+     * Get sample recommendations that anyone can view without being logged in.
+     * This provides a demo experience for users who aren't authenticated.
+     *
+     * @return List of sample user IDs for recommendations
+     */
+    public List<IdDTO> getSampleRecommendations() {
+        // Get some sample users to show as recommendations
+        List<User> sampleUsers = userRepository.findAll().stream()
+                .filter(User::isProfileCompleted)
+                .limit(10)
+                .collect(Collectors.toList());
+        
+        return sampleUsers.stream()
+                .map(user -> new IdDTO(user.getId()))
+                .collect(Collectors.toList());
+    }
+    
+    /**
      * Detailed match metrics calculated for a potential match
      */
     private static class MatchMetrics {
