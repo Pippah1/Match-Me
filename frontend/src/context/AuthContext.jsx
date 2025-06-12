@@ -1,64 +1,45 @@
-import { createContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+import { getCurrentUser, logoutUser } from '../components/service/authService';
 
 export const AuthContext = createContext();
 
-export const AuthProvider = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('token') || null);
-  const [loading, setLoading] = useState(false);
+const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  // Check if user is logged in on initial load
   useEffect(() => {
-    // This would normally verify the token with the backend
-    const checkLoggedIn = () => {
+    const checkLoginStatus = async () => {
+      const token = localStorage.getItem('authToken');
       if (token) {
-        // For now, just consider having a token as being logged in
-        setCurrentUser({ id: "placeholder" });
+        try {
+          const userData = await getCurrentUser();
+          setUser(userData);
+          setIsLoggedIn(true);
+        } catch (err) {
+          console.error('Auth token validation failed:', err);
+          logoutUser();
+          localStorage.removeItem('authToken');
+        }
       }
-    };
-    
-    checkLoggedIn();
-  }, [token]);
-
-  // Mock login function (to be replaced with actual API calls)
-  const login = async (email, password) => {
-    // This would be an API call in a real app
-    setLoading(true);
-    try {
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-      const mockToken = "mock-jwt-token";
-      setToken(mockToken);
-      setCurrentUser({ id: "placeholder", email });
-      localStorage.setItem('token', mockToken);
-    } finally {
       setLoading(false);
-    }
-  };
+    };
 
-  // Mock logout function
+    checkLoginStatus();
+  }, []);
+
   const logout = () => {
-    localStorage.removeItem('token');
-    setToken(null);
-    setCurrentUser(null);
-  };
-
-  // Check if user is logged in
-  const isAuthenticated = () => {
-    return !!currentUser;
+    logoutUser();
+    setUser(null);
+    setIsLoggedIn(false);
   };
 
   return (
-    <AuthContext.Provider value={{
-      currentUser,
-      login,
-      logout,
-      isAuthenticated,
-      loading
-    }}>
+    <AuthContext.Provider value={{ user, setUser, isLoggedIn, setIsLoggedIn, loading, logout }}>
       {children}
     </AuthContext.Provider>
   );
 };
 
+export const useAuth = () => useContext(AuthContext);
 export default AuthProvider;

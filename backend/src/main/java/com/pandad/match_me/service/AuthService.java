@@ -77,7 +77,6 @@ public class AuthService {
     public UserDTO getCurrentUser(Long userId) {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new RuntimeException("User not found"));
-
         return mapToDTO(user);
     }
 

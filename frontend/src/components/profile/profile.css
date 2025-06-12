@@ -1,0 +1,14 @@
+.formDiv {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem; /* space between direct children (Header, h1, form) */
+  max-width: 400px; /* optional, to limit width */
+  margin: 0 auto; /* center horizontally */
+  padding: 1rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem; /* space between label-input groups */
+}

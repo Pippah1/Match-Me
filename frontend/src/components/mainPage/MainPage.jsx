@@ -1,16 +1,11 @@
 import Header from "../header/Header";
 import { useEffect, useState } from "react";
-import useAuthCheck from '../auth/AuthChecker';
+import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router";
 
 const MainPage = () => {
-    const [user, setUser] = useState(null);
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
-    const [loading, setLoading] = useState(true);
-
+    const { user, isLoggedIn, loading } = useAuth();
     const navigate = useNavigate();
-
-    useAuthCheck({ setUser, setIsLoggedIn, setLoading });
 
     useEffect(() => {
         if (!loading && !isLoggedIn) {
@@ -26,6 +21,7 @@ const MainPage = () => {
         <>
             <Header></Header>
             <h2>Main page</h2>
+            <h1>{user?.username}</h1>
         </>
     );
 }

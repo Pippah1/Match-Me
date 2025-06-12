@@ -4,9 +4,9 @@ import Footer from './components/footer/footer.jsx';
 import AuthContainer from './components/auth/AuthContainer';
 import ProfileCarousel from './components/carousel/ProfileCarousel';
 import UserActions from './components/user/UserActions';
-import { getCurrentUser, logoutUser } from './components/service/authService.js'; // Fix the path
+import { getCurrentUser, logoutUser } from './components/service/authService.js';
 import { useNavigate } from 'react-router';
-import useAuthCheck from './components/auth//AuthChecker.jsx';
+import { useAuth } from "./context/AuthContext";
 
 // Import the images directly
 import user1 from './images/user1.jpg';
@@ -18,16 +18,11 @@ import user5 from './images/user5.jpg';
 const images = [user1, user2, user3, user4, user5];
 
 const App = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { user, setUser, isLoggedIn, setIsLoggedIn, loading } = useAuth();
+
   const [showAuth, setShowAuth] = useState(false);
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
+  
   const navigate = useNavigate();
-
-  // Check if user is logged in on app load
-  useAuthCheck({ setUser, setIsLoggedIn, setLoading });
-
   useEffect(() => {
     if (!loading && isLoggedIn) {
       navigate('/');
@@ -36,17 +31,16 @@ const App = () => {
 
   const handleAccountButtonClick = () => {
     if (isLoggedIn) {
-      // Handle profile view
-      alert('Profile view functionality coming soon!');
+      navigate('/me');
     } else {
       setShowAuth(true);
     }
   };
 
   const handleLoginSuccess = (userData) => {
-    setUser(userData);
     setIsLoggedIn(true);
     setShowAuth(false);
+    setUser(userData);
     navigate('/');
   };
 

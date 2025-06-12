@@ -27,8 +27,8 @@ public class BioController {
     }
 
     @PutMapping("/users/{id}/bio")
-    public ResponseEntity<Bio> updateBio(@PathVariable Long userId, @RequestBody Bio bioData) {
-        Bio updated = bioService.updateBio(userId, bioData);
+    public ResponseEntity<Bio> updateBio(@PathVariable Long id, @RequestBody Bio bioData) {
+        Bio updated = bioService.updateBio(id, bioData);
         return ResponseEntity.ok(updated);
     }
 }
