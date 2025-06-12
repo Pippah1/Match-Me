@@ -1,5 +1,6 @@
 # Match Me
 
+
 This project contains a Spring Boot backend and a React frontend.
 
 ## 🛠️ Setting Up PostgreSQL with PostGIS in Docker
