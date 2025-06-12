@@ -7,7 +7,6 @@ const AuthContainer = ({ onLoginSuccess, onCancelAuth }) => {
   const [authMode, setAuthMode] = useState('login');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
   const handleLogin = async (userData) => {
     try {
       setLoading(true);
@@ -20,9 +19,17 @@ const AuthContainer = ({ onLoginSuccess, onCancelAuth }) => {
       localStorage.setItem('authToken', response.token);
       localStorage.setItem('user', JSON.stringify(response.user));
       
+      console.log('Login successful, redirecting to main page...');
+      
       // Notify the parent component of successful login
-      onLoginSuccess(response.user);
+      if (typeof onLoginSuccess === 'function') {
+        onLoginSuccess(response.user);
+      } else {
+        // Fallback if callback isn't provided
+        window.location.href = '/';
+      }
     } catch (err) {
+      console.error('Login error:', err);
       setError(err.response?.data?.message || 'Login failed. Please try again.');
       // Don't call onLoginSuccess if login failed
     } finally {

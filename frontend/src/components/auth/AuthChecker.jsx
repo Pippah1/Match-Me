@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { getCurrentUser, logoutUser } from '../service/authService';
+import { useNavigate } from 'react-router-dom';
 
 const useAuthCheck = ({ setUser, setIsLoggedIn, setLoading }) => {
+    const navigate = useNavigate();
       
     useEffect(() => {
       const checkLoginStatus = async () => {
@@ -14,12 +16,14 @@ const useAuthCheck = ({ setUser, setIsLoggedIn, setLoading }) => {
           } catch (err) {
             console.error('Auth token validation failed:', err);
             logoutUser();
+            // Redirect to login page
+            navigate('/login');
           }
         }
         setLoading(false);
       };    
       checkLoginStatus();
-    }, [setIsLoggedIn, setLoading, setUser]);
+    }, [setIsLoggedIn, setLoading, setUser, navigate]);
 };
 
 export default useAuthCheck;

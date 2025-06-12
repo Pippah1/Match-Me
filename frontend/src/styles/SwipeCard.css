@@ -1,0 +1,197 @@
+.swipe-card-container {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  height: 600px;
+  margin: 0 auto;
+  perspective: 1000px;
+}
+
+.swipe-card {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 16px;
+  background-color: white;
+  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  will-change: transform;
+  cursor: grab;
+  user-select: none;
+}
+
+.swipe-overlay {
+  position: absolute;
+  top: 50px;
+  font-size: 50px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  z-index: 10;
+  text-shadow: 0px 0px 10px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+.swipe-overlay.like {
+  right: 40px;
+  color: #4CAF50;
+  transform: rotate(20deg);
+  border: 5px solid #4CAF50;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.swipe-overlay.nope {
+  left: 40px;
+  color: #F44336;
+  transform: rotate(-20deg);
+  border: 5px solid #F44336;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.swipe-card:active {
+  cursor: grabbing;
+}
+
+.swipe-card.swipe-left {
+  animation: swipeLeft 0.3s forwards;
+}
+
+.swipe-card.swipe-right {
+  animation: swipeRight 0.3s forwards;
+}
+
+.card-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-content .main-karusell {
+  flex: 1;
+  overflow: hidden;
+}
+
+.profile-info {
+  padding: 15px;
+  background-color: white;
+  border-top: 1px solid #eee;
+}
+
+.profile-info h3 {
+  margin: 0 0 5px 0;
+  font-size: 1.5rem;
+}
+
+.profile-info p {
+  margin: 0;
+  color: #666;
+}
+
+.no-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8f8f8;
+  color: #aaa;
+}
+
+.swipe-overlay {
+  position: absolute;
+  top: 50px;
+  font-size: 48px;
+  font-weight: bold;
+  text-align: center;
+  text-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.swipe-overlay.like {
+  right: 40px;
+  color: #4CAF50;
+  transform: rotate(30deg);
+  border: 5px solid #4CAF50;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.swipe-overlay.nope {
+  left: 40px;
+  color: #F44336;
+  transform: rotate(-30deg);
+  border: 5px solid #F44336;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: space-around;
+  padding: 20px;
+  margin-top: 10px;
+}
+
+.swipe-button {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+}
+
+.swipe-button:hover {
+  transform: scale(1.1);
+}
+
+.swipe-button.reject {
+  background-color: white;
+  color: #F44336;
+  border: 2px solid #F44336;
+}
+
+.swipe-button.info {
+  background-color: white;
+  color: #2196F3;
+  border: 2px solid #2196F3;
+}
+
+.swipe-button.accept {
+  background-color: white;
+  color: #4CAF50;
+  border: 2px solid #4CAF50;
+}
+
+@keyframes swipeLeft {
+  from {
+    transform: translateX(0) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-200%) rotate(-30deg);
+    opacity: 0;
+  }
+}
+
+@keyframes swipeRight {
+  from {
+    transform: translateX(0) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(200%) rotate(30deg);
+    opacity: 0;
+  }
+}

@@ -1,8 +1,8 @@
-// Change the API URL to use relative paths (will be proxied by Vite)
+// Use a consistent API URL format across services
 const API_URL = 'http://localhost:8081/api/auth';
 
 // Helper function for API requests using fetch
-const apiRequest = async (endpoint, method, data = null) => {
+export const apiRequest = async (endpoint, method, data = null) => {
   const url = `${API_URL}${endpoint}`;
   const headers = {
     'Content-Type': 'application/json',
@@ -11,6 +11,9 @@ const apiRequest = async (endpoint, method, data = null) => {
   const token = localStorage.getItem('authToken');
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
+    console.log('Auth token found, added to request headers');
+  } else {
+    console.log('No auth token found');
   }
   
   const options = {
@@ -60,7 +63,24 @@ export const getCurrentUser = async () => {
   try {
     return await apiRequest('/me', 'GET');
   } catch (error) {
-    throw error;
+    // If the auth endpoint fails, try the new users endpoint
+    try {
+      const userApiRequest = await fetch('http://localhost:8081/api/users/me', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+        }
+      });
+      
+      if (!userApiRequest.ok) {
+        throw new Error('Failed to get current user');
+      }
+      
+      const userData = await userApiRequest.json();
+      return { user: userData };
+    } catch (userApiError) {
+      throw error; // Throw the original error if the fallback also fails
+    }
   }
 };
 
@@ -74,5 +94,6 @@ export default {
   loginUser,
   registerUser,
   getCurrentUser,
-  logoutUser
+  logoutUser,
+  apiRequest
 };

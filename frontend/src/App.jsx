@@ -27,17 +27,23 @@ const App = () => {
 
   // Check if user is logged in on app load
   useAuthCheck({ setUser, setIsLoggedIn, setLoading });
-
   useEffect(() => {
     if (!loading && isLoggedIn) {
       navigate('/');
     }
   }, [navigate, loading, isLoggedIn])
 
+  // Show auth container by default on login page
+  useEffect(() => {
+    if (window.location.pathname === '/login') {
+      setShowAuth(true);
+    }
+  }, []);
+
   const handleAccountButtonClick = () => {
     if (isLoggedIn) {
-      // Handle profile view
-      alert('Profile view functionality coming soon!');
+      // Navigate to profile page
+      navigate('/me');
     } else {
       setShowAuth(true);
     }
@@ -47,14 +53,15 @@ const App = () => {
     setUser(userData);
     setIsLoggedIn(true);
     setShowAuth(false);
-    navigate('/');
+    // Force navigate to main page
+    window.location.href = '/';
   };
-
   const handleLogout = () => {
     logoutUser();
     setUser(null);
     setIsLoggedIn(false);
-    navigate('/login');
+    // Use window.location for a full page refresh to ensure clean logout
+    window.location.href = '/login';
   };
 
   // Show loading state while checking authentication
@@ -71,11 +78,21 @@ const App = () => {
       />
     );
   }
-
   return (
     <div className="app-container">
-      <h1>Start finding your hot single woman now!</h1>
-      <ProfileCarousel images={images} />
+      <h1>Find Your Perfect Match</h1>
+      <div className="landing-content">
+        <div className="landing-text">
+          <h2>Join our community today!</h2>
+          <p>Create a profile, match with others, and start chatting instantly.</p>
+          <button className="cta-button" onClick={handleAccountButtonClick}>
+            {isLoggedIn ? 'View Profile' : 'Get Started'}
+          </button>
+        </div>
+        <div className="landing-carousel">
+          <ProfileCarousel images={images} />
+        </div>
+      </div>
       <UserActions
         isLoggedIn={isLoggedIn}
         user={user}

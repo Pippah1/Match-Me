@@ -3,22 +3,32 @@ import { createContext, useState, useEffect } from 'react';
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
+  // Use authToken from localStorage instead of 'token'
   const [currentUser, setCurrentUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('token') || null);
+  const [token, setToken] = useState(localStorage.getItem('authToken') || null);
   const [loading, setLoading] = useState(false);
 
   // Check if user is logged in on initial load
   useEffect(() => {
-    // This would normally verify the token with the backend
+    // Check if user data exists in localStorage
     const checkLoggedIn = () => {
-      if (token) {
-        // For now, just consider having a token as being logged in
-        setCurrentUser({ id: "placeholder" });
+      const savedUser = localStorage.getItem('user');
+      const authToken = localStorage.getItem('authToken');
+      
+      if (authToken && savedUser) {
+        try {
+          setCurrentUser(JSON.parse(savedUser));
+          setToken(authToken);
+        } catch (e) {
+          console.error('Error parsing user data:', e);
+          localStorage.removeItem('user');
+          localStorage.removeItem('authToken');
+        }
       }
     };
     
     checkLoggedIn();
-  }, [token]);
+  }, []);
 
   // Mock login function (to be replaced with actual API calls)
   const login = async (email, password) => {
@@ -35,12 +45,14 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     }
   };
-
-  // Mock logout function
+  // Logout function
   const logout = () => {
-    localStorage.removeItem('token');
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('user');
     setToken(null);
     setCurrentUser(null);
+    // Redirect to login page
+    window.location.href = '/login';
   };
 
   // Check if user is logged in
