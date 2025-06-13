@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import './styles/App.css';
-import Footer from './components/footer/footer.jsx';
 import AuthContainer from './components/auth/AuthContainer';
 import ProfileCarousel from './components/carousel/ProfileCarousel';
 import UserActions from './components/user/UserActions';
@@ -99,7 +98,6 @@ const App = () => {
         onAccountClick={handleAccountButtonClick}
         onLogout={handleLogout}
       />
-      <Footer />
     </div>
   );
 };
