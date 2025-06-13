@@ -15,10 +15,11 @@ function Header() {
 
   return (
   <header className='header'>
+    <h2>Match-me</h2>
     <nav>
-      <Link to="/">Main page</Link> | 
-      <Link to="/me"> Profile</Link> |
-      <Link to="/chat"> Chats</Link>
+      <Link to="/">Main page</Link>
+      <Link to="/me">Profile</Link>
+      <Link to="/chat">Chats</Link>
     </nav>
 
     <LoggedUserActions

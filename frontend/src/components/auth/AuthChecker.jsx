@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { getCurrentUser, logoutUser } from '../service/authService';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 const useAuthCheck = ({ setUser, setIsLoggedIn, setLoading }) => {
     const navigate = useNavigate();
