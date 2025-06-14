@@ -1,0 +1,55 @@
+package com.pandad.match_me.controllers;
+
+import org.springframework.beans.factory.annotation.Autowired;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
+
+import com.pandad.match_me.dto.UserResponseDTO;
+import com.pandad.match_me.dto.UserRequestDTO;
+import com.pandad.match_me.models.User;
+import com.pandad.match_me.services.UserService;
+
+@RestController
+public class UserController {
+
+    @Autowired
+    private UserService userService;
+
+    @PostMapping("/register")
+    public ResponseEntity<?> createUser(@RequestBody @Valid UserRequestDTO userDTO) {
+        User savedUser = userService.createUser(userDTO);
+
+        UserResponseDTO responseDTO = new UserResponseDTO(savedUser.getId(), savedUser.getEmail());
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody @Valid UserRequestDTO loginDTO) {
+        try {
+            String token = userService.loginAndGenerateToken(loginDTO.getEmail(), loginDTO.getPassword());
+
+            return ResponseEntity.ok(token);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
+        }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+        }
+
+        User user = (User) authentication.getPrincipal();
+        return ResponseEntity.ok(user.getEmail());
+    }
+}
