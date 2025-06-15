@@ -23,9 +23,24 @@ public class Bio {
     @Size(min = 0, max = 150)
     private Integer age;
 
+    public Bio() {}
+
+    public Bio(String gender, Integer age) {
+        this.gender = gender;
+        this.age = age;
+    }
+
     @OneToOne
     @JoinColumn(name = "user_id")
     private User user;
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
 
     public Long getId() {
         return id;
