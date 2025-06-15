@@ -41,6 +41,11 @@ public class BioController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
         }
 
+        BioResponseDTO bio = bioService.getBioByUserId(id);
+        if (bio == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Bio not found");
+        }
         
+        return ResponseEntity.ok(bio);
     }
 }

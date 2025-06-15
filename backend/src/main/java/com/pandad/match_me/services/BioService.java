@@ -31,6 +31,13 @@ public class BioService {
         bioRepo.save(bio);
         return new BioResponseDTO(requestBio.getGender(), requestBio.getAge());
     }
+
+    public BioResponseDTO getBioByUserId(Long userId) {
+        Bio bio = bioRepo.findByUserId(userId)
+        .orElseThrow(() -> new RuntimeException("Bio not found"));
+
+        return new BioResponseDTO(bio.getGender(), bio.getAge());
+    }
 }
 
 //SEND DTO NOT ENTIRE THING
