@@ -1,8 +1,35 @@
+import { useAuth } from "../../contexts/AuthContext";
+import { useState } from "react";
+import { Link } from "react-router";
+
 const LoginPage = () => {
+    const [email, setEmail] = useState("")
+    const [password, setPassword] = useState("")
+
+    const { token, user, login, logout } = useAuth();
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        login(email, password);
+    }    
+
+
     return (
-        <>
-            <h1>Goodbye</h1>
-        </>
+        <div>
+            <form onSubmit={handleSubmit}>
+                <h2>Login</h2>
+                <div>
+                    <label htmlFor="email">Email address :</label>
+                    <input onChange={e => {setEmail(e.target.value)}} type="email" id="email" />
+                </div>
+                <div>
+                    <label htmlFor="password">Password :</label>
+                    <input onChange={e => {setPassword(e.target.value)}} type="password" id="password"/>
+                </div>
+                <button type="submit">LOG IN</button>
+                <p>Don't have an account?<Link to={'/register'}>Create an account</Link></p>
+            </form>
+        </div>
     )
 }
 

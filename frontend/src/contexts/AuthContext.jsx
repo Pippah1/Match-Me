@@ -22,9 +22,22 @@ export const AuthProvider = ({ children }) => {
         }
     }, [token]);
 
-    const login = (newToken) => {
-        setToken(newToken);
-        localStorage.setItem("token", newToken)
+    const login = async (email, password) => {
+        try {
+            const response = await fetch("/login", {
+                method: "POST",
+                headers: { "Content-type": "application/json"},
+                body: JSON.stringify({ email, password })
+            })
+
+            if (!response.ok) throw new Error("Login failed");
+
+            const data = await response.json();
+            setToken(data.token);
+            localStorage.setItem("token", data.token);
+        } catch (error) {
+            console.error("Login error:", error);
+        }
     };
 
     const logout = () => {
