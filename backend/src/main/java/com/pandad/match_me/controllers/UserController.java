@@ -1,5 +1,7 @@
 package com.pandad.match_me.controllers;
 
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.http.HttpStatus;
@@ -37,7 +39,7 @@ public class UserController {
         try {
             String token = userService.loginAndGenerateToken(loginDTO.getEmail(), loginDTO.getPassword());
 
-            return ResponseEntity.ok(token);
+            return ResponseEntity.ok(Map.of("token", token));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
         }

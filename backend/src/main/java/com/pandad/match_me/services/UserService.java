@@ -23,12 +23,12 @@ public class UserService {
     public User createUser(UserRequestDTO userDTO) {
         String hashedPassword = passwordEncoder.encode(userDTO.getPassword());
 
-        User user = new User(userDTO.getEmail(), hashedPassword);
+        User user = new User(userDTO.getEmail().toLowerCase() , hashedPassword);
         return userRepository.save(user);
     }
 
     public String loginAndGenerateToken(String email, String rawPassword) {
-        User user = userRepository.findByEmail(email);
+        User user = userRepository.findByEmail(email.toLowerCase());
         if (user != null && passwordEncoder.matches(rawPassword, user.getPassword())) {
             return jwtService.generateToken(user.getEmail());
         }
@@ -37,7 +37,7 @@ public class UserService {
     }
 
     public User getUserByEmail(String email) {
-        User user = userRepository.findByEmail(email);
+        User user = userRepository.findByEmail(email.toLowerCase());
         if (user != null) {
             return user;
         }

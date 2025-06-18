@@ -8,7 +8,7 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         if (token) {
-            fetch("/me", {
+            fetch("http://localhost:8081/me", {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 },
@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (email, password) => {
         try {
-            const response = await fetch("/login", {
+            const response = await fetch("http://localhost:8081/login", {
                 method: "POST",
                 headers: { "Content-type": "application/json"},
                 body: JSON.stringify({ email, password })
