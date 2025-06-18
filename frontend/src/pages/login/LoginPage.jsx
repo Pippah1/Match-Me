@@ -1,6 +1,6 @@
 import { useAuth } from "../../contexts/AuthContext";
-import { useState } from "react";
-import { Link } from "react-router";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router";
 
 const LoginPage = () => {
     const [email, setEmail] = useState("")
@@ -8,10 +8,31 @@ const LoginPage = () => {
 
     const { token, user, login, logout } = useAuth();
 
+    const navigate = useNavigate();
+
     const handleSubmit = (e) => {
         e.preventDefault();
         login(email, password);
-    }    
+    }
+
+    useEffect(() => {
+        if (token) {
+            const timer = setTimeout(() => {
+                navigate("/");
+            }, 750);
+
+            return () => clearTimeout(timer);
+        }
+    }, [token, navigate]);
+
+    if (token) {
+        return (
+            <div>
+                <h1>Logged in</h1>
+                <h1>Redirecting to homepage...</h1>
+            </div>
+        )
+    }
 
 
     return (
