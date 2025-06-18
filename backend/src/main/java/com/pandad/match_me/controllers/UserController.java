@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 
 import com.pandad.match_me.dto.UserResponseDTO;
+import com.pandad.match_me.dto.BioResponseDTO;
 import com.pandad.match_me.dto.UserRequestDTO;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.services.UserService;
@@ -43,6 +45,26 @@ public class UserController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
         }
+    }
+
+    @GetMapping("/users/{id}")
+    public ResponseEntity<?> getBio(@PathVariable("id") Long id, Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+        }
+
+        Object principal = auth.getPrincipal();
+        if (!(principal instanceof User)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
+        }
+
+        User authenticatedUser = (User) principal;
+
+        if (!authenticatedUser.getId().equals(id)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found");
+        }
+        
+        return ResponseEntity.ok(Map.of("email", authenticatedUser.getEmail(), "userId" , authenticatedUser.getId()));
     }
 
     @GetMapping("/me")

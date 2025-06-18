@@ -7,7 +7,7 @@ export const CreateBioPage = () => {
     const [age, setAge] = useState("");
     const [error, setError] = useState("");
 
-    const { token, user, login, logout } = useAuth();
+    const { token, user, logout } = useAuth();
 
     const navigate = useNavigate();
 
@@ -16,6 +16,9 @@ export const CreateBioPage = () => {
 
         if (!gender || !age) {
             setError("Please fill out all fields.");
+            return;
+        } else if (age < 0 || age > 100) {
+            setError("Please select an age between 0 or 100");
             return;
         }
 
@@ -34,8 +37,8 @@ export const CreateBioPage = () => {
         
             await response.json();
             navigate("/");
-        } catch (error) {
-            setError("An unexpected error occurred: " + error.message);
+        } catch (err) {
+            setError("An unexpected error occurred: " + err.message);
         }
     };
 
