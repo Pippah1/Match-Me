@@ -1,3 +1,17 @@
+export const createAccount = async (email, password) => {
+  const response = await fetch("http://localhost:8081/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to create account");
+  }
+
+  return response.json();
+};
+
 export const loginRequest = async (email, password) => {
   const response = await fetch("http://localhost:8081/login", {
     method: "POST",

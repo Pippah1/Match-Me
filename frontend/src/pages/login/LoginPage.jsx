@@ -34,7 +34,6 @@ const LoginPage = () => {
         )
     }
 
-
     return (
         <div>
             <form onSubmit={handleSubmit}>
