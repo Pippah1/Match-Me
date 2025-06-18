@@ -52,6 +52,6 @@ public class UserController {
         }
 
         User user = (User) auth.getPrincipal();
-        return ResponseEntity.ok(user.getEmail());
+        return ResponseEntity.ok(Map.of("email", user.getEmail()));
     }
 }

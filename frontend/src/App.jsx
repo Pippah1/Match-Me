@@ -6,8 +6,8 @@ import RegisterPage from "./pages/register/RegisterPage";
 import HomePage from "./pages/homepage/HomePage";
 
 function PrivateRoute({ children }) {
-  const { user } = useAuth();
-  return user ? children : <Navigate to="/login" />;
+  const { token } = useAuth();
+  return token ? children : <Navigate to="/login" />;
 }
 
 function App() {

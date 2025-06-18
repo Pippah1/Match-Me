@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { loginRequest, fetchUserProfile } from "../services/authService";
 
 const AuthContext = createContext();
 
@@ -24,19 +25,17 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (email, password) => {
         try {
-            const response = await fetch("http://localhost:8081/login", {
-                method: "POST",
-                headers: { "Content-type": "application/json"},
-                body: JSON.stringify({ email, password })
-            })
-
-            if (!response.ok) throw new Error("Login failed");
-
-            const data = await response.json();
+            const data = await loginRequest(email, password);
             setToken(data.token);
             localStorage.setItem("token", data.token);
-        } catch (error) {
-            console.error("Login error:", error);
+
+            const userData = await fetchUserProfile(data.token);
+            setUser(userData);
+            
+            console.log("login succesfull");
+        } catch (err) {
+            console.error("Login error:", err);
+            throw err;
         }
     };
 
