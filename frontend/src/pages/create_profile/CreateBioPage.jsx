@@ -5,18 +5,45 @@ import { Link, useNavigate } from "react-router";
 export const CreateBioPage = () => {
     const [gender, setGender] = useState("");
     const [age, setAge] = useState("");
+    const [error, setError] = useState("");
 
     const { token, user, login, logout } = useAuth();
 
-    const handleSubmit = (e) => {
+    const navigate = useNavigate();
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        console.log(gender);
-        //need to finish this
+
+        if (!gender || !age) {
+            setError("Please fill out all fields.");
+            return;
+        }
+
+        try {
+            const userId = user.userId;
+            const response = await fetch(`http://localhost:8081/users/${userId}/bio`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ gender, age: Number(age) }),
+            });
+
+            if (!response.ok) {
+                const errorMessage = await response.text();
+                throw new Error(`Failed to create bio: ${errorMessage}`);
+            }
+        
+            await response.json();
+            navigate("/");
+        } catch (error) {
+            setError("An unexpected error occurred: " + error.message);
+        }
     };
 
     return (
         <div>
             <h1>Create bio</h1>
+
+            {error && <p style={{ color: "red" }}>{error}</p>}
 
             <form onSubmit={handleSubmit}>
                 <fieldset>
@@ -43,6 +70,8 @@ export const CreateBioPage = () => {
                     <label htmlFor="female">Female</label>
                 </fieldset>
 
+                <label htmlFor="age">age</label><br />
+                <input type="number" id="age" value={age} onChange={e => {setAge(e.target.value)}}/> <br />
 
 
                 <button type="submit">Submit</button>
