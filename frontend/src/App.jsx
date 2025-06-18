@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import LoginPage from "./pages/login/LoginPage";
 import RegisterPage from "./pages/register/RegisterPage";
 import HomePage from "./pages/homepage/HomePage";
+import CreateBioPage from "./pages/create_profile/CreateBioPage"
 
 function PrivateRoute({ children }) {
   const { token } = useAuth();
@@ -16,15 +17,22 @@ function App() {
     <AuthProvider>
       <Router>
         <Routes>
-          <Route path="/" element={
-            <PrivateRoute>
-              <HomePage />
-            </PrivateRoute>
-          } />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-        </Routes>
-          
+
+            <Route path="/" element={            
+              <PrivateRoute>
+                <HomePage />
+              </PrivateRoute>           
+            } />
+            
+            <Route path="/complete-bio" element={
+              <PrivateRoute>
+                <CreateBioPage/>
+              </PrivateRoute>
+            } />
+
+        </Routes> 
       </Router>
     </AuthProvider>
   )
