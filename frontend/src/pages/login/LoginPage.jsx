@@ -19,7 +19,7 @@ const LoginPage = () => {
         if (token) {
             const timer = setTimeout(() => {
                 navigate("/");
-            }, 750);
+            }, 500);
 
             return () => clearTimeout(timer);
         }

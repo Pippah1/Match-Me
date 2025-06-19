@@ -5,7 +5,7 @@ const HomePage = () => {
 
     return (
         <>
-            <h1>Hello, {user.email}</h1>
+            <h1>Hello, {user.username}</h1>
             <h2>{user.userId}</h2>
             <button onClick={logout}>logout</button>
         </>

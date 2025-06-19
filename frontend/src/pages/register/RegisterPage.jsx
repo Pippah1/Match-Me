@@ -4,8 +4,9 @@ import { Link, useNavigate } from "react-router";
 import { createAccount } from "../../services/authService";
 
 const RegisterPage = () => {
-    const [email, setEmail] = useState("")
-    const [password, setPassword] = useState("")
+    const [email, setEmail] = useState("");
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
 
     const { token, user, login, logout } = useAuth();
 
@@ -13,7 +14,7 @@ const RegisterPage = () => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        createAccount(email, password);
+        createAccount(email, username, password);
     }
 
     useEffect(() => {
@@ -42,6 +43,10 @@ const RegisterPage = () => {
                 <div>
                     <label htmlFor="email">Email address :</label>
                     <input onChange={e => {setEmail(e.target.value)}} type="email" id="email" autoComplete="on"/>
+                </div>
+                <div>
+                    <label htmlFor="username">Username :</label>
+                    <input onChange={e => {setUsername(e.target.value)}} type="text" id="username" autoComplete="on"/>
                 </div>
                 <div>
                     <label htmlFor="password">Password :</label>

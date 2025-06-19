@@ -3,18 +3,18 @@ package com.pandad.match_me.dto;
 public class UserResponseDTO {
 
     private Long id;
-    private String email;
+    private String username;
 
-    public UserResponseDTO(Long id, String email) {
+    public UserResponseDTO(Long id, String username) {
         this.id = id;
-        this.email = email;
+        this.username = username;
     }
 
     public Long getId() {
         return id;
     }
 
-    public String getEmail() {
-        return email;
+    public String getUsername() {
+        return username;
     }
 }

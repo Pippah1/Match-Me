@@ -9,6 +9,10 @@ public class UserRequestDTO {
     @NotBlank(message = "Email is required")
     private String email;
 
+    @NotBlank(message = "Username is required")
+    @Size(min = 5, max = 20, message = "Username length should be between 5 and 20")
+    private String username;
+
     @Size(min = 6, max = 20, message = "Password length should be between 6 and 20")
     @NotBlank(message = "Password is required")
     private String password;
@@ -21,6 +25,14 @@ public class UserRequestDTO {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getPassword() {

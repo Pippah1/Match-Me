@@ -31,7 +31,7 @@ public class UserController {
     public ResponseEntity<?> createUser(@RequestBody @Valid UserRequestDTO userDTO) {
         User savedUser = userService.createUser(userDTO);
 
-        UserResponseDTO responseDTO = new UserResponseDTO(savedUser.getId(), savedUser.getEmail());
+        UserResponseDTO responseDTO = new UserResponseDTO(savedUser.getId(), savedUser.getUsername());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
@@ -64,7 +64,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found");
         }
         
-        return ResponseEntity.ok(Map.of("email", authenticatedUser.getEmail(), "userId" , authenticatedUser.getId()));
+        return ResponseEntity.ok(Map.of("username", authenticatedUser.getUsername(), "userId" , authenticatedUser.getId()));
     }
 
     @GetMapping("/me")
@@ -74,6 +74,6 @@ public class UserController {
         }
 
         User user = (User) auth.getPrincipal();
-        return ResponseEntity.ok(Map.of("email", user.getEmail(), "userId" , user.getId()));
+        return ResponseEntity.ok(Map.of("username", user.getUsername(), "userId" , user.getId()));
     }
 }

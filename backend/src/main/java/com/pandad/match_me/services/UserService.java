@@ -23,7 +23,7 @@ public class UserService {
     public User createUser(UserRequestDTO userDTO) {
         String hashedPassword = passwordEncoder.encode(userDTO.getPassword());
 
-        User user = new User(userDTO.getEmail().toLowerCase() , hashedPassword);
+        User user = new User(userDTO.getEmail().toLowerCase(), userDTO.getUsername(), hashedPassword);
         return userRepository.save(user);
     }
 
