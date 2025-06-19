@@ -25,17 +25,3 @@ export const loginRequest = async (email, password) => {
 
   return response.json();
 };
-
-export const fetchUserProfile = async (token) => {
-  const response = await fetch("http://localhost:8081/me", {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error("Fetching user failed");
-  }
-
-  return response.json();
-};

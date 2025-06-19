@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { loginRequest, fetchUserProfile } from "../services/authService";
+import { loginRequest } from "../services/authService";
+import { fetchUserProfile } from "../services/userService";
 
 const AuthContext = createContext();
 
