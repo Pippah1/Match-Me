@@ -18,4 +18,4 @@
 4. Enable the PostGIS extension:
    ```sql
    CREATE EXTENSION postgis;
-   ```   
+   ```    
