@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 
 import com.pandad.match_me.dto.UserResponseDTO;
-import com.pandad.match_me.dto.BioResponseDTO;
 import com.pandad.match_me.dto.UserRequestDTO;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.services.UserService;
