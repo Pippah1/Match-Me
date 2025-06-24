@@ -1,4 +1,4 @@
-package com.pandad.match_me.enums;
+package com.pandad.match_me.models.enums;
 
 public enum Gender {
     MALE,
