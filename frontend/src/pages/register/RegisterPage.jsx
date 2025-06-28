@@ -15,6 +15,7 @@ const RegisterPage = () => {
     const handleSubmit = (e) => {
         e.preventDefault();
         createAccount(email, username, password);
+        navigate("/login");
     }
 
     useEffect(() => {

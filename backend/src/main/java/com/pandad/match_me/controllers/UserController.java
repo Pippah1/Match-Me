@@ -1,5 +1,6 @@
 package com.pandad.match_me.controllers;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,5 +75,12 @@ public class UserController {
 
         User user = (User) auth.getPrincipal();
         return ResponseEntity.ok(Map.of("username", user.getUsername(), "userId" , user.getId()));
+    }
+
+    //THIS CONTROLLER ONLY FOR TESTING
+    @GetMapping("/all")
+    public ResponseEntity<?> getAllUsers() {
+        List<User> users = userService.getAllUsers();
+        return ResponseEntity.ok().body(users);
     }
 }

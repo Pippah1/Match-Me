@@ -1,5 +1,7 @@
 package com.pandad.match_me.services;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -43,5 +45,11 @@ public class UserService {
         }
 
         throw new RuntimeException("No email found");
+    }
+
+    //ONLY FOR TESTING RN
+    public List<User> getAllUsers() {
+        List<User> users = userRepository.findAll();
+        return users;
     }
 }
