@@ -5,16 +5,17 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class UserRequestDTO {
-    @Email(message = "Not a valid email")
+    
     @NotBlank(message = "Email is required")
+    @Email(message = "Not a valid email")
     private String email;
 
     @NotBlank(message = "Username is required")
     @Size(min = 5, max = 20, message = "Username length should be between 5 and 20")
     private String username;
 
-    @Size(min = 6, max = 20, message = "Password length should be between 6 and 20")
     @NotBlank(message = "Password is required")
+    @Size(min = 6, max = 20, message = "Password length should be between 6 and 20")
     private String password;
 
     public UserRequestDTO() {}

@@ -1,12 +1,125 @@
 package com.pandad.match_me.models;
 
+import java.util.List;
+
+import com.pandad.match_me.models.enums.County;
+import com.pandad.match_me.models.enums.Gender;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "user_preferences")
 public class Preferences {
-    
+    @Id
+    @GeneratedValue
+    private Long id;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Gender preferredGender;
+
+    @Column(nullable = false)
+    private Integer lowestAge;
+
+    private Integer highestAge;
+
+    @Column(nullable = false)
+    private List<String> preferredLanguages;
+
+    @Column(nullable = false)
+    private List<String> preferredInterests;
+
+    //somehow get the geographical data stuff here;
+    @Column(nullable = false)
+    private County preferredCounty;
+
+    public Preferences() {}
+
+    public Preferences(Gender preferredGender, Integer lowestAge, Integer highestAge, List<String> preferredLanguages, List<String> preferredInterests, County preferredCounty) {
+        this.preferredGender = preferredGender;
+        this.lowestAge = lowestAge;
+        this.highestAge = highestAge;
+        this.preferredLanguages = preferredLanguages;
+        this.preferredInterests = preferredInterests;
+        this.preferredCounty = preferredCounty;
+    }
+
+    @OneToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Gender getPreferredGender() {
+        return preferredGender;
+    }
+
+    public void setPreferredGender(Gender preferredGender) {
+        this.preferredGender = preferredGender;
+    }
+
+    public Integer getLowestAge() {
+        return lowestAge;
+    }
+
+    public void setLowestAge(Integer lowestAge) {
+        this.lowestAge = lowestAge;
+    }
+
+    public Integer getHighestAge() {
+        return highestAge;
+    }
+
+    public void setHighestAge(Integer highestAge) {
+        this.highestAge = highestAge;
+    }
+
+    public List<String> getPreferredLanguages() {
+        return preferredLanguages;
+    }
+
+    public void setPreferredLanguages(List<String> preferredLanguages) {
+        this.preferredLanguages = preferredLanguages;
+    }
+
+    public List<String> getPreferredInterests() {
+        return preferredInterests;
+    }
+
+    public void setPreferredInterests(List<String> preferredInterests) {
+        this.preferredInterests = preferredInterests;
+    }
+
+    public County getPreferredCounty() {
+        return preferredCounty;
+    }
+
+    public void setPreferredCounty(County preferredCounty) {
+        this.preferredCounty = preferredCounty;
+    }
 }
 
 //gender, age(max and lowest), languages, interests, county(preferred range)

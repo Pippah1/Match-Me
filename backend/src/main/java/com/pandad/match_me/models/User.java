@@ -22,6 +22,9 @@ public class User {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private Bio bio;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Preferences preferences;
+
     public User() {}
 
     public User(String email, String username, String password) {

@@ -5,29 +5,30 @@ import java.util.List;
 import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
 
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public class BioRequestDTO {
     
-    @Enumerated(EnumType.STRING)
     @NotNull(message = "Gender is required")
     private Gender gender;
 
-    @Size(min = 0, max = 150, message = "Age should be between 0 and 150")
+    @Min(value = 18, message = "Lowest age must be atleast 18")
+    @Max(value = 150, message = "Highest age must be less than or equal to 150")
     @NotNull(message = "Age is required")
     private Integer age;
 
     @NotNull(message = "Atleast 1 language is required")
+    @Size(min = 1, message = "Atleast 1 language is required")
     private List<String> languages;
 
     @NotNull(message = "Atleast 3 interests are required")
     @Size(min = 3, message = "Please select atleast 3 interests")
     private List<String> interests;
 
-    @NotNull(message = "Select a county")
+    @NotNull(message = "County is required")
     private County county;
 
     public BioRequestDTO() {}

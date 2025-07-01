@@ -1,0 +1,88 @@
+package com.pandad.match_me.dto;
+
+import java.util.List;
+
+import com.pandad.match_me.models.enums.County;
+import com.pandad.match_me.models.enums.Gender;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+public class PreferencesRequestDTO {
+
+    @NotNull(message = "Preferred gender is required")
+    private Gender preferredGender;
+
+    @Min(value = 18, message = "Lowest age must be atleast 18")
+    @Max(value = 150, message = "Lowest age must be less than or equal to 150")
+    @NotNull(message = "Lowest age is required")
+    private Integer lowestAge;
+
+    @Min(value = 18, message = "Highest age must be atleast 18")
+    @Max(value = 150, message = "Highest age must be less than or equal to 150")
+    @NotNull(message = "Highest age is required")
+    private Integer highestAge;
+
+    @NotNull(message = "Preferred languages are required")
+    @Size(min = 1, message = "Atleast 1 language is required")
+    private List<String> preferredLanguages;
+
+    @NotNull(message = "Preferred interests are required")
+    @Size(min = 1, message = "At least one preferred interest is required")
+    private List<String> preferredInterests;
+
+    @NotNull(message = "Preferred county is required")
+    private County preferredCounty;
+
+    public PreferencesRequestDTO() {}
+
+    public Gender getPreferredGender() {
+        return preferredGender;
+    }
+
+    public void setPreferredGender(Gender preferredGender) {
+        this.preferredGender = preferredGender;
+    }
+
+    public Integer getLowestAge() {
+        return lowestAge;
+    }
+
+    public void setLowestAge(Integer lowestAge) {
+        this.lowestAge = lowestAge;
+    }
+
+    public Integer getHighestAge() {
+        return highestAge;
+    }
+
+    public void setHighestAge(Integer highestAge) {
+        this.highestAge = highestAge;
+    }
+
+    public List<String> getPreferredLanguages() {
+        return preferredLanguages;
+    }
+
+    public void setPreferredLanguages(List<String> preferredLanguages) {
+        this.preferredLanguages = preferredLanguages;
+    }
+
+    public List<String> getPreferredInterests() {
+        return preferredInterests;
+    }
+
+    public void setPreferredInterests(List<String> preferredInterests) {
+        this.preferredInterests = preferredInterests;
+    }
+
+    public County getPreferredCounty() {
+        return preferredCounty;
+    }
+
+    public void setPreferredCounty(County preferredCounty) {
+        this.preferredCounty = preferredCounty;
+    }
+}

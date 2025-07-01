@@ -29,7 +29,7 @@ public class Bio {
     private Gender gender;
 
     @Column(nullable = false)
-    @Size(min = 0, max = 150)
+    @Size(min = 1, max = 150)
     private Integer age;
 
     @Column(nullable = false)
