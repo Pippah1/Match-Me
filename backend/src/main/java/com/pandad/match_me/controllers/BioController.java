@@ -32,8 +32,13 @@ public class BioController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
         }
 
-        BioResponseDTO createdBio = bioService.createBioForUser(id, requestBio);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdBio);
+        boolean createdBio = bioService.createBioForUser(id, requestBio);
+
+        if (createdBio) {
+            return ResponseEntity.status(HttpStatus.CREATED).body("User created successfully");
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed to create bio");
+        }
     }
 
     @GetMapping("/users/{id}/bio")

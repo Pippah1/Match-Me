@@ -1,7 +1,15 @@
 package com.pandad.match_me.models;
 
+import java.util.List;
+
+import com.pandad.match_me.models.enums.County;
+import com.pandad.match_me.models.enums.Gender;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -17,17 +25,33 @@ public class Bio {
     private Long id;
 
     @Column(nullable = false)
-    private String gender;
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
 
     @Column(nullable = false)
     @Size(min = 0, max = 150)
     private Integer age;
 
+    @Column(nullable = false)
+    @ElementCollection
+    private List<String> languages;
+
+    @Column(nullable = false)
+    @ElementCollection
+    private List<String> interests;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private County county;
+
     public Bio() {}
 
-    public Bio(String gender, Integer age) {
+    public Bio(Gender gender, Integer age, List<String> languages, List<String> interests, County county) {
         this.gender = gender;
         this.age = age;
+        this.languages = languages;
+        this.interests = interests;
+        this.county = county;
     }
 
     @OneToOne
@@ -50,11 +74,11 @@ public class Bio {
         this.id = id;
     }
 
-    public String getGender() {
+    public Gender getGender() {
         return gender;
     }
 
-    public void setGender(String gender) {
+    public void setGender(Gender gender) {
         this.gender = gender;
     }
 
@@ -64,5 +88,29 @@ public class Bio {
 
     public void setAge(Integer age) {
         this.age = age;
+    }
+
+    public List<String> getLanguages() {
+        return languages;
+    }
+
+    public void setLanguages(List<String> languages) {
+        this.languages = languages;
+    }
+
+    public List<String> getInterests() {
+        return interests;
+    }
+
+    public void setInterests(List<String> interests) {
+        this.interests = interests;
+    }
+
+    public County getCounty() {
+        return county;
+    }
+
+    public void setCounty(County county) {
+        this.county = county;
     }
 }

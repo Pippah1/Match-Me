@@ -19,7 +19,7 @@ public class BioService {
     @Autowired
     private UserRepository userRepo;
     
-    public BioResponseDTO createBioForUser(Long id, BioRequestDTO requestBio) {
+    public boolean createBioForUser(Long id, BioRequestDTO requestBio) {
         User user = userRepo.findById(id)
         .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -27,16 +27,19 @@ public class BioService {
         bio.setUser(user);
         bio.setGender(requestBio.getGender());
         bio.setAge(requestBio.getAge());
+        bio.setLanguages(requestBio.getLanguages());
+        bio.setInterests(requestBio.getInterests());
+        bio.setCounty(requestBio.getCounty());
 
         bioRepo.save(bio);
-        return new BioResponseDTO(requestBio.getGender(), requestBio.getAge());
+        return true;
     }
 
     public BioResponseDTO getBioByUserId(Long userId) {
         Bio bio = bioRepo.findByUserId(userId)
         .orElseThrow(() -> new RuntimeException("Bio not found"));
 
-        return new BioResponseDTO(bio.getGender(), bio.getAge());
+        return new BioResponseDTO(bio.getGender(), bio.getAge(), bio.getLanguages(), bio.getInterests(), bio.getCounty());
     }
 }
 
