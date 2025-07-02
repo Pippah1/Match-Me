@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
+import com.pandad.match_me.models.enums.Interests;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -26,7 +27,7 @@ public class BioRequestDTO {
 
     @NotNull(message = "Atleast 3 interests are required")
     @Size(min = 3, message = "Please select atleast 3 interests")
-    private List<String> interests;
+    private List<Interests> interests;
 
     @NotNull(message = "County is required")
     private County county;
@@ -57,11 +58,11 @@ public class BioRequestDTO {
         this.languages = languages;
     }
 
-    public List<String> getInterests() {
+    public List<Interests> getInterests() {
         return interests;
     }
 
-    public void setInterests(List<String> interests) {
+    public void setInterests(List<Interests> interests) {
         this.interests = interests;
     }
 

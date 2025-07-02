@@ -4,16 +4,17 @@ import java.util.List;
 
 import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
+import com.pandad.match_me.models.enums.Interests;
 
 public class BioResponseDTO {
     
     private Gender gender;
     private Integer age;
     private List<String> languages;
-    private List<String> interests;
+    private List<Interests> interests;
     private County county;
 
-    public BioResponseDTO(Gender gender, Integer age, List<String> languages, List<String> interests, County county) {
+    public BioResponseDTO(Gender gender, Integer age, List<String> languages, List<Interests> interests, County county) {
         this.gender = gender;
         this.age = age;
         this.languages = languages;
@@ -37,11 +38,11 @@ public class BioResponseDTO {
         this.languages = languages;
     }
 
-    public List<String> getInterests() {
+    public List<Interests> getInterests() {
         return interests;
     }
 
-    public void setInterests(List<String> interests) {
+    public void setInterests(List<Interests> interests) {
         this.interests = interests;
     }
 

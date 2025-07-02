@@ -1,5 +1,9 @@
 package com.pandad.match_me.services;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,7 +11,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.github.javafaker.Faker;
+import com.pandad.match_me.models.Bio;
 import com.pandad.match_me.models.User;
+import com.pandad.match_me.models.enums.County;
+import com.pandad.match_me.models.enums.Gender;
+import com.pandad.match_me.models.enums.Interests;
+import com.pandad.match_me.repositories.BioRepository;
 import com.pandad.match_me.repositories.UserRepository;
 
 @Service
@@ -19,6 +28,9 @@ public class BotUsersService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private BioRepository bioRepo;
+
     private final Faker faker = new Faker();
 
     public boolean createBotUsers(Integer count) {
@@ -29,6 +41,29 @@ public class BotUsersService {
                 bot.setEmail(faker.internet().emailAddress());
                 bot.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
                 userRepository.save(bot);
+
+                Bio botBio = new Bio();
+                botBio.setUser(bot);
+                botBio.setGender(Gender.values()[faker.random().nextInt(Gender.values().length)]);
+                botBio.setAge(faker.number().numberBetween(18, 150));
+
+                botBio.setLanguages(List.of("English", "Estonian")); //MITU KEELT PEAKS SIIA PANEMA
+
+                Interests[] allInterests = Interests.values();
+                int numOfInterests = faker.number().numberBetween(3, 5);
+
+                Set<Interests> randomInterests = new HashSet<>();
+                while (randomInterests.size() < numOfInterests) {
+                    int index = faker.random().nextInt(Interests.values().length);
+                    randomInterests.add(allInterests[index]);
+                }
+
+                List<Interests> putInterests = new ArrayList<>(randomInterests);
+                botBio.setInterests(putInterests);
+
+                botBio.setCounty(County.values()[faker.random().nextInt(County.values().length)]);
+
+                bioRepo.save(botBio);
             }
 
             return true;
@@ -39,3 +74,9 @@ public class BotUsersService {
         }
     }
 }
+
+//private Gender gender;
+//private Integer age;
+//private List<String> languages;
+//private List<String> interests;
+//private County county;
