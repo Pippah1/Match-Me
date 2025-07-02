@@ -10,8 +10,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.pandad.match_me.dto.BioRequestDTO;
-import com.pandad.match_me.dto.BioResponseDTO;
 import com.pandad.match_me.dto.PreferencesRequestDTO;
 import com.pandad.match_me.dto.PreferencesResponseDTO;
 import com.pandad.match_me.models.User;

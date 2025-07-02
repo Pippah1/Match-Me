@@ -53,5 +53,3 @@ public class BioResponseDTO {
         this.county = county;
     }
 }
-
-//gender and age
