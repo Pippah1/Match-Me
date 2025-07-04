@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
+import com.pandad.match_me.models.enums.Interests;
 
 public class PreferencesResponseDTO {
     
@@ -11,10 +12,10 @@ public class PreferencesResponseDTO {
     private Integer lowestAge;
     private Integer highestAge;
     private List<String> preferredLanguages;
-    private List<String> preferredInterests;
+    private List<Interests> preferredInterests;
     private County preferredCounty;
 
-    public PreferencesResponseDTO(Gender preferredGender, Integer lowestAge, Integer highestAge, List<String> preferredLanguages, List<String> preferredInterests, County preferredCounty) {
+    public PreferencesResponseDTO(Gender preferredGender, Integer lowestAge, Integer highestAge, List<String> preferredLanguages, List<Interests> preferredInterests, County preferredCounty) {
         this.preferredGender = preferredGender;
         this.lowestAge = lowestAge;
         this.highestAge = highestAge;
@@ -55,11 +56,11 @@ public class PreferencesResponseDTO {
         this.preferredLanguages = preferredLanguages;
     }
 
-    public List<String> getPreferredInterests() {
+    public List<Interests> getPreferredInterests() {
         return preferredInterests;
     }
 
-    public void setPreferredInterests(List<String> preferredInterests) {
+    public void setPreferredInterests(List<Interests> preferredInterests) {
         this.preferredInterests = preferredInterests;
     }
 

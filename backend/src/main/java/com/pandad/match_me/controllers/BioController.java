@@ -82,4 +82,26 @@ public class BioController {
         BioResponseDTO bio = bioService.getBioByUserId(user.getId());
         return ResponseEntity.ok(bio);
     }
+
+    @PostMapping("/me/bio")
+    public ResponseEntity<?> createBioMe(@RequestBody @Valid BioRequestDTO requestBio, Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+        }
+
+        Object principal = auth.getPrincipal();
+        if (!(principal instanceof User)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
+        }
+
+        User user = (User) principal;
+
+        boolean createdBio = bioService.createBioForUser(user.getId(), requestBio);
+
+        if (createdBio) {
+            return ResponseEntity.status(HttpStatus.CREATED).body("User created successfully");
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed to create bio");
+        }
+    }
 }

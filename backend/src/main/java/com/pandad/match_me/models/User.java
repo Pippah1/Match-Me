@@ -19,6 +19,12 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Column(nullable = false)
+    private String profilePictureUrl;
+
+    @Column
+    private String aboutMe;
+
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private Bio bio;
 
@@ -27,10 +33,12 @@ public class User {
 
     public User() {}
 
-    public User(String email, String username, String password) {
+    public User(String email, String username, String password, String profilePictureUrl, String aboutMe) {
         this.email = email;
         this.username = username;
         this.password = password;
+        this.profilePictureUrl = profilePictureUrl;
+        this.aboutMe = aboutMe;
     }
 
     // Getters and setters
@@ -61,5 +69,21 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getProfilePictureUrl() {
+        return profilePictureUrl;
+    }
+
+    public void setProfilePictureUrl(String profilePictureUrl) {
+        this.profilePictureUrl = profilePictureUrl;
+    }
+
+    public String getAboutMe() {
+        return aboutMe;
+    }
+
+    public void setAboutMe(String aboutMe) {
+        this.aboutMe = aboutMe;
     }
 }

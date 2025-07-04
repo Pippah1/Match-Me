@@ -66,7 +66,7 @@ public class PreferencesController {
         return ResponseEntity.ok(preferences);
     }
 
-    @GetMapping("/me/bio")
+    @GetMapping("/me/preferences")
     public ResponseEntity<?> getOwnBio(Authentication auth) {
         if (auth == null || !auth.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
