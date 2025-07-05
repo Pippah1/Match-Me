@@ -57,7 +57,7 @@ public class BioController {
         return ResponseEntity.ok(bio);
     }
 
-    @PostMapping("/me/bio")
+    @PostMapping("/bio")
     public ResponseEntity<?> createBioMe(@RequestBody @Valid BioRequestDTO requestBio, Authentication auth) {
         Long userId = getAuthenticatedUserId(auth);
 

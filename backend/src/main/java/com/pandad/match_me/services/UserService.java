@@ -1,10 +1,16 @@
 package com.pandad.match_me.services;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.pandad.match_me.dto.UserRequestDTO;
 import com.pandad.match_me.models.User;
@@ -45,6 +51,26 @@ public class UserService {
         }
 
         throw new RuntimeException("No email found");
+    }
+
+    public String uploadProfilePicture(Long userId, MultipartFile file) throws IOException {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!file.getContentType().startsWith("image/")) {
+            throw new IllegalArgumentException("Only image files allowed");
+        }
+
+        String filename = UUID.randomUUID() + "-" + file.getOriginalFilename();
+        Path filepath = Paths.get("uploads", filename);
+        Files.createDirectories(filepath.getParent());
+        Files.write(filepath, file.getBytes());
+
+        String fileUrl = "/uploads/" + filename;
+        user.setProfilePictureUrl(fileUrl);
+        userRepository.save(user);
+
+        return fileUrl;
     }
 
     //ONLY FOR TESTING RN

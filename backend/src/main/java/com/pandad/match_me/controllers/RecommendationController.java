@@ -9,7 +9,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.pandad.match_me.models.Bio;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.services.RecommendationService;
 
@@ -32,7 +31,7 @@ public class RecommendationController {
 
         User authenticatedUser = (User) principal;
 
-        List<Bio> recommended = recoService.findMatchesForUser(authenticatedUser.getId());
+        List<Long> recommended = recoService.findMatchesForUser(authenticatedUser.getId());
 
         return ResponseEntity.ok(recommended);
     }

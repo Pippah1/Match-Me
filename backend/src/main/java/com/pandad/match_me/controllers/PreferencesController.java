@@ -78,7 +78,7 @@ public class PreferencesController {
         return ResponseEntity.ok(preferences);
     }
 
-    @PostMapping("/me/preferences")
+    @PostMapping("/preferences")
     public ResponseEntity<?> createPreferences(@RequestBody @Valid PreferencesRequestDTO prefRequest, Authentication auth) {
         Long userId = getAuthenticatedUserId(auth);
 

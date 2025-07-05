@@ -12,13 +12,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.validation.Valid;
 
 import com.pandad.match_me.dto.UserResponseDTO;
+import com.pandad.match_me.dto.ProfileDTO;
 import com.pandad.match_me.dto.UserRequestDTO;
 import com.pandad.match_me.models.User;
+import com.pandad.match_me.repositories.UserRepository;
 import com.pandad.match_me.services.UserService;
 
 @RestController
@@ -26,6 +31,20 @@ public class UserController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private UserRepository userRepo;
+
+    private Long getAuthenticatedUserId(Authentication auth) { 
+        Object principal = auth.getPrincipal();
+        User authenticatedUser = (User) principal;
+
+        if (auth == null || !auth.isAuthenticated() && !(principal instanceof User)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
+        return authenticatedUser.getId();
+    }
 
     @PostMapping("/register")
     public ResponseEntity<?> createUser(@RequestBody @Valid UserRequestDTO userDTO) {
@@ -48,7 +67,7 @@ public class UserController {
     }
 
     @PostMapping("/profile")
-    public ResponseEntity<?> setProfile(@RequestBody @Valid ProfileRequestDTO profileDTO, Authentication auth) {
+    public ResponseEntity<?> setProfile(@RequestBody @Valid ProfileDTO profileDTO, Authentication auth) {
         if (auth == null || !auth.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
         }
@@ -58,7 +77,27 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
         }
 
-        User authenticatedUser = (User) principal;
+        User user = (User) principal;
+
+        return ResponseEntity.ok(user.getAboutMe());
+    }
+
+    @PostMapping("/profile-picture")
+    public ResponseEntity<?> setProfilePicture(@RequestParam MultipartFile file, Authentication auth) {
+        
+        Long userId = getAuthenticatedUserId(auth);
+
+        try {
+            String fileUrl = userService.uploadProfilePicture(userId, file);
+            return ResponseEntity.ok(fileUrl);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Could not save file: " + e.getMessage());
+        }
     }
 
     @GetMapping("/users/{id}")
@@ -73,22 +112,18 @@ public class UserController {
         }
 
         User authenticatedUser = (User) principal;
-
-        if (!authenticatedUser.getId().equals(id)) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found");
-        }
         
         return ResponseEntity.ok(Map.of("username", authenticatedUser.getUsername(), "userId" , authenticatedUser.getId()));
     }
 
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser(Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
-        }
+        Long userId = getAuthenticatedUserId(auth);
 
-        User user = (User) auth.getPrincipal();
-        return ResponseEntity.ok(Map.of("username", user.getUsername(), "userId" , user.getId()));
+        User user = userRepo.findById(userId)
+            .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return ResponseEntity.ok(Map.of("username", user.getUsername(), "profilePic" , user.getProfilePictureUrl()));
     }
 
     //THIS CONTROLLER ONLY FOR TESTING

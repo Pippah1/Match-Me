@@ -1,6 +1,7 @@
 package com.pandad.match_me.services;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,10 +26,7 @@ public class RecommendationService {
     @Autowired
     private PreferencesRepository prefRepo;
 
-    public List<Bio> findMatchesForUser(Long userId) {
-        User user = userRepo.findById(userId)
-        .orElseThrow(() -> new RuntimeException("User not found")); //Vaja mõelda midagi välja sellele
-
+    public List<Long> findMatchesForUser(Long userId) {
         Preferences prefs = prefRepo.findByUserId(userId)
         .orElseThrow(() -> new RuntimeException("Preferences not found"));
 
@@ -44,7 +42,9 @@ public class RecommendationService {
             return Integer.compare(score2, score1);
         });
         
-        return candidates;
+        return candidates.stream()
+                         .map(bio -> bio.getUser().getId())
+                         .collect(Collectors.toList());
     }
 
     private int calculateMatchScore(Preferences prefs, Bio bio) {
