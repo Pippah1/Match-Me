@@ -25,7 +25,7 @@ public class UserService {
     public User createUser(UserRequestDTO userDTO) {
         String hashedPassword = passwordEncoder.encode(userDTO.getPassword());
 
-        User user = new User(userDTO.getEmail().toLowerCase(), userDTO.getUsername(), hashedPassword, "standard.jpg", "");
+        User user = new User(userDTO.getEmail().toLowerCase(), userDTO.getUsername(), hashedPassword, "standard.png", "");
         return userRepository.save(user);
     }
 

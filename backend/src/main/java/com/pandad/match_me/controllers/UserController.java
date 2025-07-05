@@ -47,8 +47,22 @@ public class UserController {
         }
     }
 
+    @PostMapping("/profile")
+    public ResponseEntity<?> setProfile(@RequestBody @Valid ProfileRequestDTO profileDTO, Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+        }
+
+        Object principal = auth.getPrincipal();
+        if (!(principal instanceof User)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
+        }
+
+        User authenticatedUser = (User) principal;
+    }
+
     @GetMapping("/users/{id}")
-    public ResponseEntity<?> getBio(@PathVariable("id") Long id, Authentication auth) {
+    public ResponseEntity<?> getProfile(@PathVariable("id") Long id, Authentication auth) {
         if (auth == null || !auth.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
         }

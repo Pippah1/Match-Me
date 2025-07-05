@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.pandad.match_me.dto.PreferencesRequestDTO;
 import com.pandad.match_me.dto.PreferencesResponseDTO;
@@ -22,22 +23,15 @@ public class PreferencesController {
     @Autowired
     private PreferencesService prefService;
 
-    @PostMapping("/users/{id}/preferences")
-    public ResponseEntity<?> createBio(
-        @PathVariable("id") Long id,
-        @RequestBody @Valid PreferencesRequestDTO prefRequest,
-        Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+    private Long getAuthenticatedUserId(Authentication auth) { 
+        Object principal = auth.getPrincipal();
+        User authenticatedUser = (User) principal;
+
+        if (auth == null || !auth.isAuthenticated() && !(principal instanceof User)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
-        boolean createdPrefs = prefService.createPreferencesForUser(id, prefRequest);
-
-        if (createdPrefs) {
-            return ResponseEntity.status(HttpStatus.CREATED).body("User preferences created successfully");
-        } else {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed to create user preferences");
-        }
+        return authenticatedUser.getId();
     }
 
     @GetMapping("/users/{id}/preferences")
@@ -82,5 +76,18 @@ public class PreferencesController {
         PreferencesResponseDTO preferences = prefService.getPreferencesByUserId(user.getId());
 
         return ResponseEntity.ok(preferences);
+    }
+
+    @PostMapping("/me/preferences")
+    public ResponseEntity<?> createPreferences(@RequestBody @Valid PreferencesRequestDTO prefRequest, Authentication auth) {
+        Long userId = getAuthenticatedUserId(auth);
+
+        boolean createdPrefs = prefService.createPreferencesForUser(userId, prefRequest);
+
+        if (createdPrefs) {
+            return ResponseEntity.status(HttpStatus.CREATED).body("User preferences created successfully");
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed to create user preferences");
+        }
     }
 }

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.pandad.match_me.dto.BioRequestDTO;
 import com.pandad.match_me.dto.BioResponseDTO;
@@ -23,39 +24,21 @@ public class BioController {
     @Autowired
     private BioService bioService;
 
-    @PostMapping("/users/{id}/bio")
-    public ResponseEntity<?> createBio(
-        @PathVariable("id") Long id,
-        @RequestBody @Valid BioRequestDTO requestBio,
-        Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+    private Long getAuthenticatedUserId(Authentication auth) { 
+        Object principal = auth.getPrincipal();
+        User authenticatedUser = (User) principal;
+
+        if (auth == null || !auth.isAuthenticated() && !(principal instanceof User)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
-        boolean createdBio = bioService.createBioForUser(id, requestBio);
-
-        if (createdBio) {
-            return ResponseEntity.status(HttpStatus.CREATED).body("User created successfully");
-        } else {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed to create bio");
-        }
+        return authenticatedUser.getId();
     }
 
     @GetMapping("/users/{id}/bio")
     public ResponseEntity<?> getBio(@PathVariable("id") Long id, Authentication auth) {
         if (auth == null || !auth.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
-        }
-
-        Object principal = auth.getPrincipal();
-        if (!(principal instanceof User)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
-        }
-
-        User authenticatedUser = (User) principal;
-
-        if (!authenticatedUser.getId().equals(id)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access denied");
         }
 
         BioResponseDTO bio = bioService.getBioByUserId(id);
@@ -68,35 +51,17 @@ public class BioController {
 
     @GetMapping("/me/bio")
     public ResponseEntity<?> getOwnBio(Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
-        }
+        Long userId = getAuthenticatedUserId(auth);
     
-        Object principal = auth.getPrincipal();
-        if (!(principal instanceof User)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
-        }
-    
-        User user = (User) principal;
-    
-        BioResponseDTO bio = bioService.getBioByUserId(user.getId());
+        BioResponseDTO bio = bioService.getBioByUserId(userId);
         return ResponseEntity.ok(bio);
     }
 
     @PostMapping("/me/bio")
     public ResponseEntity<?> createBioMe(@RequestBody @Valid BioRequestDTO requestBio, Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
-        }
+        Long userId = getAuthenticatedUserId(auth);
 
-        Object principal = auth.getPrincipal();
-        if (!(principal instanceof User)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
-        }
-
-        User user = (User) principal;
-
-        boolean createdBio = bioService.createBioForUser(user.getId(), requestBio);
+        boolean createdBio = bioService.createBioForUser(userId, requestBio);
 
         if (createdBio) {
             return ResponseEntity.status(HttpStatus.CREATED).body("User created successfully");
