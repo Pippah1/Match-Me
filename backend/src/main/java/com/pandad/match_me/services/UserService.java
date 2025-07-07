@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.pandad.match_me.dto.ProfileDTO;
 import com.pandad.match_me.dto.UserRequestDTO;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.repositories.UserRepository;
@@ -71,6 +72,23 @@ public class UserService {
         userRepository.save(user);
 
         return fileUrl;
+    }
+
+    public boolean createAboutMe(Long userId, ProfileDTO profileDTO) {
+        User user = userRepository.findById(userId)
+        .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setAboutMe(profileDTO.getAboutMe());
+
+        userRepository.save(user);
+        return true;
+    }
+
+    public String getAboutMeByUserId(Long userId) {
+        User user = userRepository.findById(userId)
+        .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return user.getAboutMe();
     }
 
     //ONLY FOR TESTING RN

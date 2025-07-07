@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
-
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -68,18 +68,23 @@ public class UserController {
 
     @PostMapping("/profile")
     public ResponseEntity<?> setProfile(@RequestBody @Valid ProfileDTO profileDTO, Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+        Long userId = getAuthenticatedUserId(auth);
+
+        boolean createdProfile = userService.createAboutMe(userId, profileDTO);
+
+        if (createdProfile) {
+            return ResponseEntity.status(HttpStatus.CREATED).body("Profile created successfully");
+        } else {
+            return ResponseEntity.status(HttpStatus.CREATED).body("Failed to create profile");
         }
+    }
 
-        Object principal = auth.getPrincipal();
-        if (!(principal instanceof User)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
-        }
+    @GetMapping("/me/profile")
+    public ResponseEntity<?> getProfile(Authentication auth) {
+        Long userId = getAuthenticatedUserId(auth);
 
-        User user = (User) principal;
-
-        return ResponseEntity.ok(user.getAboutMe());
+        String profile = userService.getAboutMeByUserId(userId);
+        return ResponseEntity.ok(profile);
     }
 
     @PostMapping("/profile-picture")

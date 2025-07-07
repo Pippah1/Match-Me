@@ -40,6 +40,16 @@ export const fetchUserPreferences = async () => {
   }
 }
 
+export const fetchRecommendations = async () => {
+  try {
+    const response = await api.get('/recommendations');
+    return response.data;
+  } catch (error) {
+    console.error("Fetching recommendations failed: ", error);
+    throw error;
+  }
+}
+
 export const fetchOtherUser = async (id) => {
   try {
     const response = await api.get(`/users/${id}`);

@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { loginRequest } from "../services/authService";
 import { fetchUser } from "../services/userService";
-import api from "../services/api";
 
 const AuthContext = createContext();
 
@@ -14,7 +13,7 @@ export const AuthProvider = ({ children }) => {
             const fetchMe = async () => {
 
                 try {
-                    const res = await api.get('/me');
+                    const res = await fetchUser('/me');
                     setUser(res.data);
                 } catch (error) {
                     console.log(error);

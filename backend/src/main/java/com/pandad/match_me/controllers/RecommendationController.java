@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.services.RecommendationService;
@@ -18,20 +19,22 @@ public class RecommendationController {
     @Autowired
     private RecommendationService recoService;
 
-    @GetMapping("/recommendations")
-    public ResponseEntity<?> getRecommendations(Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
-        }
-
+    private Long getAuthenticatedUserId(Authentication auth) { 
         Object principal = auth.getPrincipal();
-        if (!(principal instanceof User)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
-        }
-
         User authenticatedUser = (User) principal;
 
-        List<Long> recommended = recoService.findMatchesForUser(authenticatedUser.getId());
+        if (auth == null || !auth.isAuthenticated() && !(principal instanceof User)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
+        return authenticatedUser.getId();
+    }
+
+    @GetMapping("/recommendations")
+    public ResponseEntity<?> getRecommendations(Authentication auth) {
+        Long userId = getAuthenticatedUserId(auth);
+
+        List<Long> recommended = recoService.findMatchesForUser(userId);
 
         return ResponseEntity.ok(recommended);
     }

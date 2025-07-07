@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { Link, useNavigate } from "react-router";
+import api from "../../services/api";
 
-export const CreateBioPage = () => {
+export const CreateUser = () => {
     const [gender, setGender] = useState("");
     const [age, setAge] = useState("");
     const [error, setError] = useState("");
@@ -11,36 +12,37 @@ export const CreateBioPage = () => {
 
     const navigate = useNavigate();
 
-    const handleSubmit = async (e) => {
+    const handleSubmitBio = async (e) => {
         e.preventDefault();
 
         if (!gender || !age) {
             setError("Please fill out all fields.");
             return;
-        } else if (age < 0 || age > 100) {
-            setError("Please select an age between 0 or 100");
+        } else if (age < 0 || age > 150) {
+            setError("Please select an age between 0 or 150");
             return;
         }
 
         try {
-            const userId = user.userId;
-            const response = await fetch(`http://localhost:8081/users/${userId}/bio`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-              body: JSON.stringify({ gender, age: Number(age) }),
-            });
+            const response = api.post('/bio', {
+                gender: 'gender',
+                age: 'age',
+                languages: 'languages',
+                interests: 'interests',
+                count: 'county'
+            })
 
-            if (!response.ok) {
-                const errorMessage = await response.text();
-                throw new Error(`Failed to create bio: ${errorMessage}`);
-            }
-        
-            await response.json();
-            navigate("/");
-        } catch (err) {
-            setError("An unexpected error occurred: " + err.message);
+            (await response).data
+            navigate("/complete-preferences")
+        } catch (error) {
+            console.error("Creating bio and finishing profile failed: ", error);
+            throw error;
         }
-    };
+    }
+
+    const handleSubmitProfile = async (e) => {
+        //about me and profile picture here
+    }
 
     return (
         <div>
@@ -48,7 +50,7 @@ export const CreateBioPage = () => {
 
             {error && <p style={{ color: "red" }}>{error}</p>}
 
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmitBio}>
                 <fieldset>
                     <legend>Select gender</legend>
 
@@ -85,4 +87,4 @@ export const CreateBioPage = () => {
     )
 }
 
-export default CreateBioPage;
+export default CreateUser;
