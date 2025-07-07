@@ -8,17 +8,12 @@ import org.springframework.stereotype.Service;
 
 import com.pandad.match_me.models.Bio;
 import com.pandad.match_me.models.Preferences;
-import com.pandad.match_me.models.User;
 import com.pandad.match_me.models.enums.Interests;
 import com.pandad.match_me.repositories.BioRepository;
 import com.pandad.match_me.repositories.PreferencesRepository;
-import com.pandad.match_me.repositories.UserRepository;
 
 @Service
 public class RecommendationService {
-
-    @Autowired
-    private UserRepository userRepo;
 
     @Autowired
     private BioRepository bioRepo;

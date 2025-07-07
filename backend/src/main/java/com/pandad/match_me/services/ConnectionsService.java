@@ -23,7 +23,7 @@ public class ConnectionsService {
     public boolean createConnection(Long requesterId, Long receiverId) {
         if (requesterId.equals(receiverId)) return false;
 
-        User requester = userRepo.findById(receiverId).orElseThrow();
+        User requester = userRepo.findById(requesterId).orElseThrow();
         User receiver = userRepo.findById(receiverId).orElseThrow();
 
         if (connectionsRepo.findByRequesterAndReceiver(requester, receiver).isPresent()) return false;
@@ -69,6 +69,22 @@ public class ConnectionsService {
         connectionsRepo.save(request);
 
         return true;
+    }
+
+    public boolean hasConnectionRequestBetween(Long userId1, Long userId2) {
+        User user1 = userRepo.findById(userId1).orElseThrow();
+        User user2 = userRepo.findById(userId2).orElseThrow();
+
+        return connectionsRepo.findByRequesterAndReceiverAndStatus(user1, user2, RequestStatus.PENDING).isPresent()
+                || connectionsRepo.findByRequesterAndReceiverAndStatus(user2, user1, RequestStatus.PENDING).isPresent();
+    }
+
+    public boolean areConnected(Long userId1, Long userId2) {
+        User user1 = userRepo.findById(userId1).orElseThrow();
+        User user2 = userRepo.findById(userId2).orElseThrow();
+
+        return connectionsRepo.findByRequesterAndReceiverAndStatus(user1, user2, RequestStatus.ACCEPTED).isPresent()
+                || connectionsRepo.findByRequesterAndReceiverAndStatus(user2, user1, RequestStatus.ACCEPTED).isPresent();
     }
 }
 

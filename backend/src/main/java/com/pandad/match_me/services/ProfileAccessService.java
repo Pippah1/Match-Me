@@ -18,7 +18,7 @@ public class ProfileAccessService {
 
         // Check if target user is in recommendations
         boolean isRecommended = recommendationService
-                .getRecommendationsForUser(requestingUserId)
+                .findMatchesForUser(requestingUserId)
                 .contains(targetUserId);
 
         // Check if there is a pending connection request

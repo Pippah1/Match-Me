@@ -20,7 +20,7 @@ public class User {
     private String password;
 
     @Column(nullable = false)
-    private String profilePictureUrl;
+    private String profilePictureUrl = "default.png";
 
     @Column
     private String aboutMe;

@@ -12,6 +12,8 @@ import com.pandad.match_me.models.enums.RequestStatus;
 public interface ConnectionsRepository extends JpaRepository<Connections, Long> {
     Optional<Connections> findByRequesterAndReceiver(User requester, User receiver);
 
+    Optional<Connections> findByRequesterAndReceiverAndStatus(User requester, User receiver, RequestStatus status);
+
     List<Connections>  findByReceiverAndStatus(User receiver, RequestStatus status);
 
     List<Connections> findByRequesterOrReceiverAndStatus(User requester, User receiver, RequestStatus status);
