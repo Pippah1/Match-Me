@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { loginRequest } from "../services/authService";
-import { fetchUserProfile } from "../services/userService";
+import { fetchUser } from "../services/userService";
+import api from "../services/api";
 
 const AuthContext = createContext();
 
@@ -10,17 +11,20 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         if (token) {
-            fetch("http://localhost:8081/me", {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            })
-            .then(res => res.json())
-            .then(data => setUser(data))
-            .catch(() => {
-                setToken(null);
-                localStorage.removeItem("token")
-            });
+            const fetchMe = async () => {
+
+                try {
+                    const res = await api.get('/me');
+                    setUser(res.data);
+                } catch (error) {
+                    console.log(error);
+                    if (error.response && error.response.status === 401) {
+                        logout();
+                    }
+                }
+            };
+
+            fetchMe();     
         }
     }, [token]);
 
