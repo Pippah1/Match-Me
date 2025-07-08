@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.pandad.match_me.models.Bio;
 import com.pandad.match_me.models.Preferences;
 import com.pandad.match_me.models.enums.Interests;
+import com.pandad.match_me.models.enums.Languages;
 import com.pandad.match_me.repositories.BioRepository;
 import com.pandad.match_me.repositories.PreferencesRepository;
 
@@ -54,7 +55,7 @@ public class RecommendationService {
             }
 
             if (bio.getLanguages() != null && prefs.getPreferredLanguages() != null) {
-                for (String language : bio.getLanguages()) {
+                for (Languages language : bio.getLanguages()) {
                     if (prefs.getPreferredLanguages().contains(language)) {
                         score += 10;
                     }

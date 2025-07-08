@@ -1,7 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import api from "../../services/api";
+import { interests as interestsOptions} from "../../variables/interests";
+import { languages as languagesOptions} from "../../variables/languages";
+import { county as countyOptions} from "../../variables/county";
+import Select from "react-select";
 
 export const CreateUser = () => {
     const [gender, setGender] = useState("");
@@ -12,9 +16,9 @@ export const CreateUser = () => {
     const [aboutMe, setAboutMe] = useState("");
     const [selectedFile, setSelectedFile] = useState(null);
     const [error, setError] = useState("");
+    const [formCount, setFormCount] = useState(1);
 
-    const { token, user, logout } = useAuth();
-
+    const { logout } = useAuth();
     const navigate = useNavigate();
 
     const handleSubmitBio = async (e) => {
@@ -25,26 +29,25 @@ export const CreateUser = () => {
             return;
         }
 
+        const data = {
+            gender: gender.toUpperCase(),
+            age: parseInt(age),
+            languages: languages,
+            interests: interests,
+            county: county
+        };
+
         try {
-            const data = {
-                gender: gender,
-                age: age,
-                languages: languages,
-                interests: interests,
-                county: county
-            };
-
-            const response = await api.post('/bio', data);
-
-            response.data
-            navigate("/complete-preferences")
+            await api.post('/bio', data);
+            setFormCount(2);
         } catch (error) {
             console.error("Creating bio failed: ", error);
-            throw error;
+            setError("Failed to create profile");
         }
-    }
+    };
 
     const handleSubmitProfile = async (e) => {
+        e.preventDefault();
         try {
             await api.post('/profile', { aboutMe })
 
@@ -52,71 +55,117 @@ export const CreateUser = () => {
                 const formData = new FormData();
                 formData.append("file", selectedFile);
 
-                await api.post('/profile-picture', dataData, {
+                await api.post('/profile-picture', formData, {
                     headers: {"Content-Type": "multipart/form-data"},
                 });
             };
+
+            navigate('/create-preferences')
         } catch (error) {
             console.error("Creating profile failed: ", error);
-            throw error;
+            setError("Failed to create profile");
         }
     }
 
     return (
         <div>
-            <h1>Create bio</h1>
+            {formCount === 1 && (
+                <>
+                    <h1>Create bio</h1>
 
-            <form onSubmit={handleSubmitBio}>
-                <fieldset>
-                    <legend>Select gender</legend>
+                    <form onSubmit={handleSubmitBio}>
+                        <fieldset>
+                            <legend>Select gender</legend>
 
-                    <input
-                        type="radio"
-                        id="male"
-                        name="gender"
-                        value="male"
-                        checked={gender === "male"}
-                        onChange={(e) => setGender(e.target.value)}
-                    />
-                    <label htmlFor="male">Male</label>
+                            <input
+                                type="radio"
+                                id="male"
+                                name="gender"
+                                value="male"
+                                checked={gender === "male"}
+                                onChange={(e) => setGender(e.target.value)}
+                            />
+                            <label htmlFor="male">Male</label>
 
-                    <input
-                        type="radio"
-                        id="female"
-                        name="gender"
-                        value="female"
-                        checked={gender === "female"}
-                        onChange={(e) => setGender(e.target.value)}
-                    />
-                    <label htmlFor="female">Female</label>
-                </fieldset>
+                            <input
+                                type="radio"
+                                id="female"
+                                name="gender"
+                                value="female"
+                                checked={gender === "female"}
+                                onChange={(e) => setGender(e.target.value)}
+                            />
+                            <label htmlFor="female">Female</label>
+                        </fieldset>
 
-                <label htmlFor="age">age</label><br />
-                <input type="number" id="age" value={age} onChange={e => {setAge(e.target.value)}} min={0} max={150}/> <br />
+                        <label htmlFor="age">age</label><br />
+                        <input type="number" id="age" value={age} onChange={e => {setAge(e.target.value)}} min={0} max={150}/> <br />
 
+                        <label htmlFor="languages">Select languages</label><br />
+                        <Select
+                          id="languages"
+                          options={languagesOptions}
+                          isMulti
+                          value={languages}
+                          onChange={(selected) => setLanguages(selected)}
+                        />
 
-                <button type="submit">Submit</button>
-            </form>
+                        <label htmlFor="interests">Interests</label><br />
+                        <Select
+                          id="interests"
+                          options={interestsOptions}
+                          isMulti
+                          value={interests}
+                          onChange={(selected) => setInterests(selected)}
+                        />
 
-            <form onSubmit={handleSubmitProfile}>
-                <input 
-                    type="text"
-                    id="aboutMe"
-                    value={aboutMe}
-                    onChange={e => {setAboutMe(e.target.value)}}
-                /> <br />
+                        <label htmlFor="county">County</label><br />
+                        <select
+                          id="county"
+                          value={county}
+                          onChange={(e) => setCounty(e.target.value)}
+                        >
+                          <option value="">Select a county</option>
+                          {countyOptions.map((countyOption, index) => (
+                            <option key={index} value={countyOption}>
+                              {countyOption}
+                            </option>
+                          ))}
+                        </select> <br />
 
-                <input 
-                    type="file"
-                    id="pictureFile"
-                    accept="image/*"
-                    onChange={(e) => setSelectedFile(e.target.files[0])}
-                />
+                        <button type="submit">Submit</button>
+                    </form>
+                    {error && <p style={{ color: "red" }}>{error}</p>}
+                </>
+            )}
 
-                <button type="submit">Submit</button>
-            </form>
+            {formCount === 2 && (
+                <>
+                    <form onSubmit={handleSubmitProfile}>
+                        <label htmlFor="aboutMe">About Me</label><br />
+                        <input 
+                            type="text"
+                            id="aboutMe"
+                            value={aboutMe}
+                            placeholder="Tell us about yourself"
+                            onChange={e => {setAboutMe(e.target.value)}}
+                        /> <br />
 
-            {error && <p style={{ color: "red" }}>{error}</p>}
+                        <label htmlFor="pictureFile">Upload Profile Picture</label><br />
+                        <input 
+                            type="file"
+                            id="pictureFile"
+                            accept="image/*"
+                            onChange={(e) => setSelectedFile(e.target.files[0])}
+                        /> <br />
+
+                        <button type="submit">Submit</button>
+                    </form>
+
+                    {error && <p style={{ color: "red" }}>{error}</p>}
+                </>
+            )}
+
             <button onClick={logout}>logout</button>
         </div>
     )

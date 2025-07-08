@@ -1,0 +1,33 @@
+export const county = [
+    "Saaremaa",
+    "Hiiumaa",
+    "Harjumaa",
+    "Raplamaa",
+    "Pärnumaa",
+    "Lääne_Virumaa",
+    "Ida_Virumaa",
+    "Tartumaa",
+    "Jõgevamaa",
+    "Võrumaa",
+    "Viljandimaa",
+    "Järvamaa",
+    "Põlvamaa",
+    "Läänemaa",
+    "Valgamaa"
+]
+
+//SAAREMAA,
+//HIIUMAA,
+//HARJUMAA,
+//RAPLAMAA,
+//PÄRNUMAA,
+//LÄÄNE_VIRUMAA,
+//IDA_VIRUMAA,
+//TARTUMAA,
+//JÕGEVAMAA,
+//VÕRUMAA,
+//VILJANDIMAA,
+//JÄRVAMAA,
+//PÕLVAMAA,
+//LÄÄNEMAA,
+//VALGAMAA

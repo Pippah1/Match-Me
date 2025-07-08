@@ -16,6 +16,7 @@ import com.pandad.match_me.models.User;
 import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
 import com.pandad.match_me.models.enums.Interests;
+import com.pandad.match_me.models.enums.Languages;
 import com.pandad.match_me.repositories.BioRepository;
 import com.pandad.match_me.repositories.UserRepository;
 
@@ -47,7 +48,14 @@ public class BotUsersService {
                 botBio.setGender(Gender.values()[faker.random().nextInt(Gender.values().length)]);
                 botBio.setAge(faker.number().numberBetween(18, 150));
 
-                botBio.setLanguages(List.of("English", "Estonian")); //MITU KEELT PEAKS SIIA PANEMA
+                Languages[] allLanguages = Languages.values();
+                int numOfLanguages = faker.number().numberBetween(3, 5);
+
+                Set<Languages> randomLanguages = new HashSet<>();
+                while (randomLanguages.size() < numOfLanguages) {
+                    int index = faker.random().nextInt(Languages.values().length);
+                    randomLanguages.add(allLanguages[index]);
+                }
 
                 Interests[] allInterests = Interests.values();
                 int numOfInterests = faker.number().numberBetween(3, 5);

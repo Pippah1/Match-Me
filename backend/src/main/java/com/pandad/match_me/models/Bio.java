@@ -5,6 +5,7 @@ import java.util.List;
 import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
 import com.pandad.match_me.models.enums.Interests;
+import com.pandad.match_me.models.enums.Languages;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -34,8 +35,9 @@ public class Bio {
     private Integer age;
 
     @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
     @ElementCollection
-    private List<String> languages;
+    private List<Languages> languages;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
@@ -48,7 +50,7 @@ public class Bio {
 
     public Bio() {}
 
-    public Bio(Gender gender, Integer age, List<String> languages, List<Interests> interests, County county) {
+    public Bio(Gender gender, Integer age, List<Languages> languages, List<Interests> interests, County county) {
         this.gender = gender;
         this.age = age;
         this.languages = languages;
@@ -92,11 +94,11 @@ public class Bio {
         this.age = age;
     }
 
-    public List<String> getLanguages() {
+    public List<Languages> getLanguages() {
         return languages;
     }
 
-    public void setLanguages(List<String> languages) {
+    public void setLanguages(List<Languages> languages) {
         this.languages = languages;
     }
 

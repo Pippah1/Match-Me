@@ -5,6 +5,7 @@ import java.util.List;
 import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
 import com.pandad.match_me.models.enums.Interests;
+import com.pandad.match_me.models.enums.Languages;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -28,7 +29,7 @@ public class PreferencesRequestDTO {
 
     @NotNull(message = "Preferred languages are required")
     @Size(min = 1, message = "Atleast 1 language is required")
-    private List<String> preferredLanguages;
+    private List<Languages> preferredLanguages;
 
     @NotNull(message = "Preferred interests are required")
     @Size(min = 1, message = "At least one preferred interest is required")
@@ -63,11 +64,11 @@ public class PreferencesRequestDTO {
         this.highestAge = highestAge;
     }
 
-    public List<String> getPreferredLanguages() {
+    public List<Languages> getPreferredLanguages() {
         return preferredLanguages;
     }
 
-    public void setPreferredLanguages(List<String> preferredLanguages) {
+    public void setPreferredLanguages(List<Languages> preferredLanguages) {
         this.preferredLanguages = preferredLanguages;
     }
 

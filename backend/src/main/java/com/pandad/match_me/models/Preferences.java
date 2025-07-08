@@ -5,6 +5,7 @@ import java.util.List;
 import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
 import com.pandad.match_me.models.enums.Interests;
+import com.pandad.match_me.models.enums.Languages;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -33,7 +34,7 @@ public class Preferences {
     private Integer highestAge;
 
     @Column(nullable = false)
-    private List<String> preferredLanguages;
+    private List<Languages> preferredLanguages;
 
     @Column(nullable = false)
     private List<Interests> preferredInterests;
@@ -44,7 +45,7 @@ public class Preferences {
 
     public Preferences() {}
 
-    public Preferences(Gender preferredGender, Integer lowestAge, Integer highestAge, List<String> preferredLanguages, List<Interests> preferredInterests, County preferredCounty) {
+    public Preferences(Gender preferredGender, Integer lowestAge, Integer highestAge, List<Languages> preferredLanguages, List<Interests> preferredInterests, County preferredCounty) {
         this.preferredGender = preferredGender;
         this.lowestAge = lowestAge;
         this.highestAge = highestAge;
@@ -97,11 +98,11 @@ public class Preferences {
         this.highestAge = highestAge;
     }
 
-    public List<String> getPreferredLanguages() {
+    public List<Languages> getPreferredLanguages() {
         return preferredLanguages;
     }
 
-    public void setPreferredLanguages(List<String> preferredLanguages) {
+    public void setPreferredLanguages(List<Languages> preferredLanguages) {
         this.preferredLanguages = preferredLanguages;
     }
 
