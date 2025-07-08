@@ -1,0 +1,33 @@
+export const counties = {
+    Saaremaa: Saaremaa,
+    Hiiumaa: Hiiumaa,
+    Harjumaa: Harjumaa,
+    Raplamaa: Raplamaa,
+    Pärnumaa: Pärnumaa,
+    Lääne_Virumaa: Lääne_Virumaa,
+    Ida_Virumaa: Ida_Virumaa,
+    Tartumaa: Tartumaa,
+    Jõgevamaa: Jõgevamaa,
+    Võrumaa: Võrumaa,
+    Viljandimaa: Viljandimaa,
+    Järvamaa: Järvamaa,
+    Põlvamaa: Põlvamaa,
+    Läänemaa: Läänemaa,
+    Valgemaa: Valgemaa
+}
+
+//SAAREMAA,
+//HIIUMAA,
+//HARJUMAA,
+//RAPLAMAA,
+//PÄRNUMAA,
+//LÄÄNE_VIRUMAA,
+//IDA_VIRUMAA,
+//TARTUMAA,
+//JÕGEVAMAA,
+//VÕRUMAA,
+//VILJANDIMAA,
+//JÄRVAMAA,
+//PÕLVAMAA,
+//LÄÄNEMAA,
+//VALGAMAA

@@ -6,6 +6,11 @@ import api from "../../services/api";
 export const CreateUser = () => {
     const [gender, setGender] = useState("");
     const [age, setAge] = useState("");
+    const [languages, setLanguages] = useState([]);
+    const [interests, setInterests] = useState([]);
+    const [county, setCounty] = useState("");
+    const [aboutMe, setAboutMe] = useState("");
+    const [selectedFile, setSelectedFile] = useState(null);
     const [error, setError] = useState("");
 
     const { token, user, logout } = useAuth();
@@ -15,40 +20,51 @@ export const CreateUser = () => {
     const handleSubmitBio = async (e) => {
         e.preventDefault();
 
-        if (!gender || !age) {
+        if (!gender || !age || !languages || !interests || !county) {
             setError("Please fill out all fields.");
-            return;
-        } else if (age < 0 || age > 150) {
-            setError("Please select an age between 0 or 150");
             return;
         }
 
         try {
-            const response = api.post('/bio', {
-                gender: 'gender',
-                age: 'age',
-                languages: 'languages',
-                interests: 'interests',
-                count: 'county'
-            })
+            const data = {
+                gender: gender,
+                age: age,
+                languages: languages,
+                interests: interests,
+                county: county
+            };
 
-            (await response).data
+            const response = await api.post('/bio', data);
+
+            response.data
             navigate("/complete-preferences")
         } catch (error) {
-            console.error("Creating bio and finishing profile failed: ", error);
+            console.error("Creating bio failed: ", error);
             throw error;
         }
     }
 
     const handleSubmitProfile = async (e) => {
-        //about me and profile picture here
+        try {
+            await api.post('/profile', { aboutMe })
+
+            if (selectedFile) {
+                const formData = new FormData();
+                formData.append("file", selectedFile);
+
+                await api.post('/profile-picture', dataData, {
+                    headers: {"Content-Type": "multipart/form-data"},
+                });
+            };
+        } catch (error) {
+            console.error("Creating profile failed: ", error);
+            throw error;
+        }
     }
 
     return (
         <div>
             <h1>Create bio</h1>
-
-            {error && <p style={{ color: "red" }}>{error}</p>}
 
             <form onSubmit={handleSubmitBio}>
                 <fieldset>
@@ -76,12 +92,31 @@ export const CreateUser = () => {
                 </fieldset>
 
                 <label htmlFor="age">age</label><br />
-                <input type="number" id="age" value={age} onChange={e => {setAge(e.target.value)}}/> <br />
+                <input type="number" id="age" value={age} onChange={e => {setAge(e.target.value)}} min={0} max={150}/> <br />
 
 
                 <button type="submit">Submit</button>
             </form>
 
+            <form onSubmit={handleSubmitProfile}>
+                <input 
+                    type="text"
+                    id="aboutMe"
+                    value={aboutMe}
+                    onChange={e => {setAboutMe(e.target.value)}}
+                /> <br />
+
+                <input 
+                    type="file"
+                    id="pictureFile"
+                    accept="image/*"
+                    onChange={(e) => setSelectedFile(e.target.files[0])}
+                />
+
+                <button type="submit">Submit</button>
+            </form>
+
+            {error && <p style={{ color: "red" }}>{error}</p>}
             <button onClick={logout}>logout</button>
         </div>
     )

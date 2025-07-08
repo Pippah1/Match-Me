@@ -5,7 +5,7 @@ import LoginPage from "./pages/login/LoginPage";
 import RegisterPage from "./pages/register/RegisterPage";
 import HomePage from "./pages/homepage/HomePage";
 import CreateUser from "./pages/create_profile/CreateUser";
-import 
+import CreatePreferences from './pages/create_profile/CreatePreferences';
 
 function PrivateRoute({ children }) {
   const { token } = useAuth();
@@ -35,7 +35,7 @@ function App() {
 
             <Route path="/complete-preferences" element={
               <PrivateRoute>
-                <CreateBioPage/>
+                <CreatePreferences/>
               </PrivateRoute>
             } />
 
