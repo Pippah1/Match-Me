@@ -35,7 +35,7 @@ const HomePage = () => {
 
     if (error) return <h1>{error}</h1>;
     if (!user) return<h1>Loading user</h1>;
-    if (!bio) return<h1>Loading bio</h1>;
+    if (!bio) return<h1>Loading bio</h1>; //pilt vaja tööle saada
 
     return (
         <>
@@ -45,6 +45,7 @@ const HomePage = () => {
             <h2>{user.userId}</h2>
             <h3>Age: {bio.age}</h3>
             <h3>Gender: {bio.gender}</h3>
+            
             {error && <p style={{ color: "red" }}>{error}</p>}
         </>
     )
