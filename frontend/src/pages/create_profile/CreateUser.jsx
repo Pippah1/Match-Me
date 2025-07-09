@@ -27,17 +27,18 @@ export const CreateUser = () => {
         if (!gender || !age || !languages || !interests || !county) {
             setError("Please fill out all fields.");
             return;
-        }
+        } //vaja rohkem error checkamis värki
 
         const data = {
             gender: gender.toUpperCase(),
             age: parseInt(age),
-            languages: languages,
-            interests: interests,
-            county: county
+            languages: languages.map(language => language.value.toUpperCase()),
+            interests: interests.map(interest => interest.value.toUpperCase()),
+            county: county.toUpperCase()
         };
 
         try {
+            console.log(data);
             await api.post('/bio', data);
             setFormCount(2);
         } catch (error) {
@@ -60,7 +61,7 @@ export const CreateUser = () => {
                 });
             };
 
-            navigate('/create-preferences')
+            navigate('/complete-preferences')
         } catch (error) {
             console.error("Creating profile failed: ", error);
             setError("Failed to create profile");

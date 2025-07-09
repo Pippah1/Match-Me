@@ -1,44 +1,28 @@
 import { useNavigate } from "react-router";
 import { useAuth } from "../../contexts/AuthContext";
 import { useEffect, useState } from "react";
-import { fetchUserBio, fetchUsers } from "../../services/userService";
-import { sendRequest } from "../../services/connectionsService";
+import { fetchUserBio } from "../../services/userService";
 
 const HomePage = () => {
     const [bio, setBio] = useState(null);
-
-    const [users, setUsers] = useState([]);
+    const [error, setError] = useState("");
 
     const { token, user, logout } = useAuth();
 
     const navigate = useNavigate();
 
     useEffect(() => {
-        const loadUsers = async () => {
-            try {
-                const users = await fetchUsers();
-
-                setUsers(users);
-            } catch (error) {
-                
-            }
-        }
-
-        loadUsers();
-    }, [])
-
-    useEffect(() => {
         const fetchBio = async () => {
             try {
                 const bioData = await fetchUserBio(token);
                 if (!bioData) {
-                    navigate("/complete-bio")
+                    navigate("/complete-user")
                 } else {
                     setBio(bioData);
                 }
             } catch (err) {
                 console.error("Login error:", err);
-                throw err;
+                setError(err);
             }
         }
 
@@ -48,11 +32,9 @@ const HomePage = () => {
 
     }, [token, navigate]);
 
-    const sendConnectionRequest = async () => {
-        sendRequest(user.userId, midagi, token);
-    }
-
-    if (!user || !bio) return (<h1>Loading...</h1>);
+    if (error) return <h1>{error}</h1>;
+    if (!user) return<h1>Loading user</h1>;
+    if (!bio) return<h1>Loading bio</h1>;
 
     return (
         <>
@@ -61,19 +43,7 @@ const HomePage = () => {
             <h3>Age: {bio.age}</h3>
             <h3>Gender: {bio.gender}</h3>
             <button onClick={logout}>logout</button>
-
-            <div>
-                <ul>
-                    {users.map((user) => (
-                        <li key={user.userId}>
-                            {user.username}
-                            <button onClick={sendConnectionRequest()}>
-                                Add as friend
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            </div>
+            {error && <p style={{ color: "red" }}>{error}</p>}
         </>
     )
 }

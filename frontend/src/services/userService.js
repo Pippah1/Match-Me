@@ -3,6 +3,7 @@ import api from "./api";
 export const fetchUser = async () => {
   try {
     const response = await api.get('/me');
+    console.log(response.data);
     return response.data;
   } catch (error) {
     console.error("Fetching user failed: ", error);
@@ -79,16 +80,3 @@ export const fetchOtherUserProfile = async (id) => {
     throw error;
   }
 }
-
-
-//FOR TESTING HERE ONLY
-export const fetchUsers = async (token) => {
-  const response = await fetch("http://localhost:8081/all", {
-  });
-
-  if (!response.ok) {
-    throw new Error("Fetching users failed");
-  }
-
-  return response.json();
-};

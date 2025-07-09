@@ -8,6 +8,7 @@ import com.pandad.match_me.models.enums.Interests;
 import com.pandad.match_me.models.enums.Languages;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -31,12 +32,17 @@ public class Preferences {
     @Column(nullable = false)
     private Integer lowestAge;
 
+    @Column(nullable = false)
     private Integer highestAge;
 
     @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    @ElementCollection
     private List<Languages> preferredLanguages;
 
     @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    @ElementCollection
     private List<Interests> preferredInterests;
 
     //somehow get the geographical data stuff here;

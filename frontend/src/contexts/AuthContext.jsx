@@ -13,8 +13,9 @@ export const AuthProvider = ({ children }) => {
             const fetchMe = async () => {
 
                 try {
-                    const res = await fetchUser('/me');
+                    const res = await fetchUser();
                     setUser(res.data);
+                    console.log(user);
                 } catch (error) {
                     console.log(error);
                     if (error.response && error.response.status === 401) {
@@ -33,7 +34,7 @@ export const AuthProvider = ({ children }) => {
             setToken(data.token);
             localStorage.setItem("token", data.token);
 
-            const userData = await fetchUserProfile(data.token);
+            const userData = await fetchUser();
             setUser(userData);
             
             console.log("login succesfull");

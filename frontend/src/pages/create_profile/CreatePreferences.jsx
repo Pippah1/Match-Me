@@ -23,26 +23,24 @@ export const CreatePreferences = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!preferredGender || !lowestAge || !highestAge || !preferredLanguages || !preferredInterests || !preferredCounty) {
+        if (!preferredGender || !lowestAge || !highestAge || preferredLanguages.length === 0 || preferredInterests.length === 0 || !preferredCounty) {
             setError("Please fill out all fields");
             return;
         } //vaja lisada juurde et monesi asju oleks mitu!!!!!!!!!
 
         try {
             const data = {
-                preferredGender: preferredGender,
-                lowestAge: lowestAge,
-                highestAge: highestAge,
-                preferredLanguages: preferredLanguages,
-                preferredInterests: preferredInterests,
-                preferredCounty: preferredCounty
+              preferredGender: preferredGender.toUpperCase(),
+              lowestAge: parseInt(lowestAge),
+              highestAge: parseInt(highestAge),
+              preferredLanguages: preferredLanguages.map(language => language.value.toUpperCase()),
+              preferredInterests: preferredInterests.map(interest => interest.value.toUpperCase()),
+              preferredCounty: preferredCounty.toUpperCase()
             }
 
             console.log(data);
-            //const response = await api.post('/preferences', data);
-
-            //response.data
-            //navigate("/me")
+            await api.post('/preferences', data);
+            navigate("/me")
         } catch (error) {
             console.error("Creating preferences failed: ", error);
             throw error;
