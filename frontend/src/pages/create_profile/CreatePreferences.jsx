@@ -24,26 +24,25 @@ export const CreatePreferences = () => {
         e.preventDefault();
 
         if (!preferredGender || !lowestAge || !highestAge || preferredLanguages.length === 0 || preferredInterests.length === 0 || !preferredCounty) {
-            setError("Please fill out all fields");
-            return;
-        } //vaja lisada juurde et monesi asju oleks mitu!!!!!!!!!
+          setError("Please fill out all fields");
+          return;
+        }
 
         try {
-            const data = {
-              preferredGender: preferredGender.toUpperCase(),
-              lowestAge: parseInt(lowestAge),
-              highestAge: parseInt(highestAge),
-              preferredLanguages: preferredLanguages.map(language => language.value.toUpperCase()),
-              preferredInterests: preferredInterests.map(interest => interest.value.toUpperCase()),
-              preferredCounty: preferredCounty.toUpperCase()
-            }
+          const data = {
+            preferredGender: preferredGender.toUpperCase(),
+            lowestAge: parseInt(lowestAge),
+            highestAge: parseInt(highestAge),
+            preferredLanguages: preferredLanguages.map(language => language.value.toUpperCase()),
+            preferredInterests: preferredInterests.map(interest => interest.value.toUpperCase()),
+            preferredCounty: preferredCounty.toUpperCase()
+          }
 
-            console.log(data);
-            await api.post('/preferences', data);
-            navigate("/me")
+          await api.post('/preferences', data);
+          navigate("/me")
         } catch (error) {
-            console.error("Creating preferences failed: ", error);
-            throw error;
+          console.error("Creating preferences failed: ", error);
+          throw error;
         }
     }
 

@@ -9,11 +9,13 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.pandad.match_me.dto.RespondDTO;
 import com.pandad.match_me.models.Connections;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.services.ConnectionsService;
@@ -43,8 +45,16 @@ public class ConnectionsController {
         return ResponseEntity.ok(success ? "Request sent" : "Already requested");
     }
 
+    @PostMapping("/dismiss/{id}")
+    public ResponseEntity<?> dismissUser(@PathVariable("id") Long dismissedUserId, Authentication auth) {
+        Long userId = getAuthenticatedUserId(auth);
+    
+        boolean success = service.dismissUser(userId, dismissedUserId);
+        return ResponseEntity.ok(success ? "User dismissed" : "Failed to dismiss user");
+    }
+
     @PostMapping("/respond")
-    public ResponseEntity<?> respondToRequest(@RequestParam Long requestId, @RequestParam boolean accept, Authentication auth) {
+    public ResponseEntity<?> respondToRequest(@RequestBody RespondDTO response, Authentication auth) {
         if (auth == null || !auth.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
         }
@@ -54,7 +64,7 @@ public class ConnectionsController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
         }
 
-        boolean success = service.respondToRequest(requestId, accept);
+        boolean success = service.respondToRequest(response.getRequestId(), response.getAccept());
         return ResponseEntity.ok(success ? "Response saved" : "Failed to save response");
     }
 

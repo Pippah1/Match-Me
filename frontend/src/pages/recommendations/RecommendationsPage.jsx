@@ -2,7 +2,7 @@ import { useState } from "react";
 import Header from "../../components/Header";
 import { useAuth } from "../../contexts/AuthContext";
 import { fetchOtherUser, fetchOtherUserBio, fetchRecommendations } from "../../services/userService";
-import { sendRequest } from "../../services/connectionsService";
+import { dismissRecommendation, sendRequest } from "../../services/connectionsService";
 
 const RecommendationsPage = () => {
     const [error, setError] = useState("");
@@ -42,10 +42,22 @@ const RecommendationsPage = () => {
     const connectionRequest = async (receiverId) => {
         try {
             const response = await sendRequest(receiverId);
-            const message = response.data;
             setInfoMessages(prev => ({
                 ...prev,
-                [receiverId]: message
+                [receiverId]: response
+            }));
+        } catch (error) {
+            console.error("Sending connection request failed: ", error);
+            setError("Failed to send connection request");
+        }
+    }
+
+    const connectionDismissed = async (receiverId) => {
+        try {
+            const response = await dismissRecommendation(receiverId);
+            setInfoMessages(prev => ({
+                ...prev,
+                [receiverId]: response
             }));
         } catch (error) {
             console.error("Sending connection request failed: ", error);
@@ -69,7 +81,7 @@ const RecommendationsPage = () => {
                         </div>
 
                         <button onClick={() => connectionRequest(user.id)}>Connect</button>
-                        <button >Dismiss</button>
+                        <button onClick={() => connectionDismissed(user.id)}>Dismiss</button>
                         {infoMessages[user.id] && (
                             <p style={{ color: "red" }}>{infoMessages[user.id]}</p>
                         )}

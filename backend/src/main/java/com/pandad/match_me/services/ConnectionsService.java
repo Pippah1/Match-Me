@@ -37,6 +37,23 @@ public class ConnectionsService {
         return true;
     }
 
+    public boolean dismissUser(Long requesterId, Long receiverId) {
+        if (requesterId.equals(receiverId)) return false;
+
+        User requester = userRepo.findById(requesterId).orElseThrow();
+        User receiver = userRepo.findById(receiverId).orElseThrow();
+
+        if (connectionsRepo.findByRequesterAndReceiver(requester, receiver).isPresent()) return false;
+
+        Connections request = new Connections();
+        request.setRequester(requester);
+        request.setReceiver(receiver);
+        request.setStatus(RequestStatus.DISMISSED);
+
+        connectionsRepo.save(request);
+        return true;
+    }
+
     public boolean respondToRequest(Long requestId, boolean accept) {
         Connections request = connectionsRepo.findById(requestId).orElseThrow();
         request.setStatus(accept ? RequestStatus.ACCEPTED : RequestStatus.DISMISSED);
