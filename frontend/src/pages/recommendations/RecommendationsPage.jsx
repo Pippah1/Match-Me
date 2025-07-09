@@ -1,8 +1,7 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import { useAuth } from "../../contexts/AuthContext";
-import api from "../../services/api";
-import { fetchOtherUser, fetchRecommendations } from "../../services/userService";
+import { fetchOtherUser, fetchOtherUserBio, fetchRecommendations } from "../../services/userService";
 
 const RecommendationsPage = () => {
     const [error, setError] = useState("");
@@ -15,7 +14,18 @@ const RecommendationsPage = () => {
             const ids = await fetchRecommendations();
             console.log(ids);
 
-            const userPromises = ids.map(id => fetchOtherUser(id));
+            const userPromises = ids.map(async (id) => {
+                const userRes = await fetchOtherUser(id);
+
+                const bioRes = await fetchOtherUserBio(id);
+
+                return {
+                    id: id,
+                    account: userRes,
+                    bio: bioRes
+                }               
+            });
+
             const usersData = await Promise.all(userPromises);
 
             console.log("Fetched users data:", usersData);
@@ -29,11 +39,21 @@ const RecommendationsPage = () => {
     return (
         <>
             <Header></Header>
-            {users && users.map((user) => (
-                <div key={user.id}>
-                    <h2>{user.username}</h2>
-                </div>
-            ))}
+            {users.length > 0 ? (
+                users.map((user) => (
+                    <div key={user.id}>
+                        <h2>{user.account.username}</h2>
+                        <p>Age: {user.bio.age}</p>
+                        <p>Gender: {user.bio.gender}</p>
+                        <p>Languages: {user.bio.languages}</p>
+                        <p>Interests: {user.bio.interests}</p>
+                        <p>County: {user.bio.county}</p>
+                    </div>
+                ))
+            ) : (
+                <p>No recommendations yet.</p>
+            )}
+
             <button onClick={findRecommendations}>Find recommendations</button>
         </>
     )
