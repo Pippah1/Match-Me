@@ -2,12 +2,13 @@ import { useNavigate } from "react-router";
 import { useAuth } from "../../contexts/AuthContext";
 import { useEffect, useState } from "react";
 import { fetchUserBio } from "../../services/userService";
+import Header from "../../components/Header";
 
 const HomePage = () => {
     const [bio, setBio] = useState(null);
     const [error, setError] = useState("");
 
-    const { token, user, logout } = useAuth();
+    const { token, user } = useAuth();
 
     const navigate = useNavigate();
 
@@ -38,11 +39,12 @@ const HomePage = () => {
 
     return (
         <>
+            <Header></Header>
+
             <h1>Hello, {user.username}</h1>
             <h2>{user.userId}</h2>
             <h3>Age: {bio.age}</h3>
             <h3>Gender: {bio.gender}</h3>
-            <button onClick={logout}>logout</button>
             {error && <p style={{ color: "red" }}>{error}</p>}
         </>
     )

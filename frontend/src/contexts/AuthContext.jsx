@@ -9,12 +9,12 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
 
     useEffect(() => {
-        if (token) {
+        if (token && !user) {
             const fetchMe = async () => {
 
                 try {
                     const res = await fetchUser();
-                    setUser(res.data);
+                    setUser(res);
                     console.log(user);
                 } catch (error) {
                     console.log(error);

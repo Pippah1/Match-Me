@@ -26,6 +26,18 @@ function App() {
                 <HomePage />
               </PrivateRoute>           
             } />
+
+            <Route path="/recommendations" element={            
+              <PrivateRoute>
+                <HomePage />
+              </PrivateRoute>           
+            } />
+
+            <Route path="/connections" element={            
+              <PrivateRoute>
+                <HomePage />
+              </PrivateRoute>           
+            } />
             
             <Route path="/complete-user" element={
               <PrivateRoute>
