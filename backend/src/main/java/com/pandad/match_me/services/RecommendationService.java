@@ -6,11 +6,13 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.pandad.match_me.exceptions.NoCandidatesFoundException;
 import com.pandad.match_me.models.Bio;
 import com.pandad.match_me.models.Preferences;
 import com.pandad.match_me.models.enums.Interests;
 import com.pandad.match_me.models.enums.Languages;
 import com.pandad.match_me.repositories.BioRepository;
+import com.pandad.match_me.repositories.ConnectionsRepository;
 import com.pandad.match_me.repositories.PreferencesRepository;
 
 @Service
@@ -22,24 +24,38 @@ public class RecommendationService {
     @Autowired
     private PreferencesRepository prefRepo;
 
+    @Autowired
+    private ConnectionsRepository connectionsRepo;
+
     public List<Long> findMatchesForUser(Long userId) {
         Preferences prefs = prefRepo.findByUserId(userId)
         .orElseThrow(() -> new RuntimeException("Preferences not found"));
 
         List<Bio> candidates = bioRepo.filterAllBios(userId, prefs.getLowestAge(), prefs.getHighestAge(), prefs.getPreferredCounty());
         if (candidates.isEmpty()) {
-            throw new RuntimeException("No other candidates found");
+            throw new NoCandidatesFoundException("No new candidates found");
         }
 
-        candidates.sort((bio1, bio2) -> {
+        List<Long> connectedIds = connectionsRepo.findAllConnectedUserIds(userId);
+
+        List<Bio> filteredCandidates = candidates.stream()
+        .filter(bio -> !connectedIds.contains(bio.getUser().getId()))
+        .collect(Collectors.toList());
+
+        if (filteredCandidates.isEmpty()) {
+            throw new NoCandidatesFoundException("No new candidates found");
+        }
+
+        filteredCandidates.sort((bio1, bio2) -> {
             int score1 = calculateMatchScore(prefs, bio1);
             int score2 = calculateMatchScore(prefs, bio2);
 
             return Integer.compare(score2, score1);
         });
         
-        return candidates.stream()
+        return filteredCandidates.stream()
                          .map(bio -> bio.getUser().getId())
+                         .limit(10)
                          .collect(Collectors.toList());
     }
 

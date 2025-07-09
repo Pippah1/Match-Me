@@ -9,9 +9,6 @@ const RecommendationsPage = () => {
     const [infoMessages, setInfoMessages] = useState({});
     const [users, setUsers] = useState([]);
 
-
-    const { token, user } = useAuth();
-
     const findRecommendations = async () => {
         try {
             const ids = await fetchRecommendations();
@@ -34,8 +31,12 @@ const RecommendationsPage = () => {
             console.log("Fetched users data:", usersData);
             setUsers(usersData);
         } catch (error) {
-            console.error("Fetching recommendations failed: ", error);
-            setError("Failed to fetch recommendations");
+            console.error("Fetching recommendations failed: " + error);
+            if (error.response && error.response.data) {
+                setError("Failed to fetch recommendations: " + error.response.data);
+            } else {
+                setError("Failed to fetch recommendations: " + error.message);
+            }
         }
     }
 
@@ -47,8 +48,12 @@ const RecommendationsPage = () => {
                 [receiverId]: response
             }));
         } catch (error) {
-            console.error("Sending connection request failed: ", error);
-            setError("Failed to send connection request");
+            console.error("Sending connection request failed: " + error);
+            if (error.response && error.response.data) {
+                setError("Failed to send connection request: " + error.response.data);
+            } else {
+                setError("Failed to send connection request: " + error.message);
+            }
         }
     }
 
@@ -60,14 +65,19 @@ const RecommendationsPage = () => {
                 [receiverId]: response
             }));
         } catch (error) {
-            console.error("Sending connection request failed: ", error);
-            setError("Failed to send connection request");
+            console.error("Dismissing recommendation failed: ", error);
+            if (error.response && error.response.data) {
+                setError("Dismissing recommendation failed: " + error.response.data);
+            } else {
+                setError("Dismissing recommendation failed: " + error.message);
+            }
         }
     }
 
     return (
         <>
             <Header></Header>
+            {error && <p style={{ color: "red" }}>{error}</p>}
             {users.length > 0 ? (
                 users.map((user) => (
                     <div key={user.id}>

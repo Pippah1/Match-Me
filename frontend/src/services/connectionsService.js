@@ -22,7 +22,7 @@ export const dismissRecommendation = async (receiverId) => {
 
 export const respondToRequest = async (requestId, accept) => { //requestId is the id for the connection, not a user also this both for dismissing and accepting connection request
     try {
-        const response = await api.post('/connections/respond', {
+        const response = await api.patch('/connections/respond', {
             requestId: requestId,
             accept: accept
         });
@@ -66,7 +66,7 @@ export const getConnections = async () => { //Nothing needed cause receiver id i
 
 export const disconnectConnection = async (requestId) => { //needs request id
     try {
-        const response = await api.post(`/connections/disconnect/${requestId}`);
+        const response = await api.delete(`/connections/disconnect/${requestId}`);
         return response.data;
     } catch (error) {
         console.error("Disconnecting connection failed: ", error);

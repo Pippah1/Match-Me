@@ -112,9 +112,8 @@ public class ConnectionsService {
 
     public boolean unAddConnection(Long requestId) {
         Connections request = connectionsRepo.findById(requestId).orElseThrow();
-        request.setStatus(RequestStatus.DISMISSED);
 
-        connectionsRepo.save(request);
+        connectionsRepo.delete(request);
 
         return true;
     }
