@@ -64,12 +64,32 @@ public class ConnectionsService {
         return true;
     }
 
-    public List<Connections> getRequests(Long receiverId) {
-        User receiver = userRepo.findById(receiverId).orElseThrow();
+    public List<Long> getIncomingRequests(Long requesterId) {
+        User user = userRepo.findById(requesterId).orElseThrow();
 
-        List<Connections> requests = connectionsRepo.findByReceiverAndStatus(receiver, RequestStatus.PENDING);
+        List<Connections> requests = connectionsRepo.findByReceiverAndStatus(user, RequestStatus.PENDING);
 
-        return requests;
+        List<Long> requestedUserIds = requests.stream()
+        .map(request -> {
+            return request.getRequester().getId();
+        })
+        .collect(Collectors.toList());
+
+        return requestedUserIds;
+    }
+
+    public List<Long> getSentRequests(Long requesterId) {
+        User user = userRepo.findById(requesterId).orElseThrow();
+
+        List<Connections> sentRequests = connectionsRepo.findByRequesterAndStatus(user, RequestStatus.PENDING);
+
+        List<Long> sentUserIds = sentRequests.stream()
+        .map(request -> {
+            return request.getReceiver().getId();
+        })
+        .collect(Collectors.toList());
+
+        return sentUserIds;
     }
 
     public List<Long> getConnections(Long requesterId) {

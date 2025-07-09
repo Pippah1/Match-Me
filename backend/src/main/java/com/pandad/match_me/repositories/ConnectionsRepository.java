@@ -16,6 +16,8 @@ public interface ConnectionsRepository extends JpaRepository<Connections, Long> 
 
     List<Connections>  findByReceiverAndStatus(User receiver, RequestStatus status);
 
+    List<Connections>  findByRequesterAndStatus(User receiver, RequestStatus status);
+
     List<Connections> findByRequesterAndStatusOrReceiverAndStatus(User requester, RequestStatus status1, User receiver, RequestStatus status2);
 }
 

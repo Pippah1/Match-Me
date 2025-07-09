@@ -44,6 +44,16 @@ export const getRequests = async () => { //Nothing needed cause receiver id is t
     }
 }
 
+export const getSentRequests = async () => {
+    try {
+        const response = await api.get('/connections/requests/sent');
+        return response.data;
+    } catch (error) {
+        console.error("Getting sent connection requests failed: ", error);
+        throw error;
+    }
+}
+
 export const getConnections = async () => { //Nothing needed cause receiver id is the user id
     try {
         const response = await api.get('/connections');
@@ -54,9 +64,9 @@ export const getConnections = async () => { //Nothing needed cause receiver id i
     }
 }
 
-export const disconnectConnection = async () => { //Nothing needed cause receiver id is the user id
+export const disconnectConnection = async (requestId) => { //needs request id
     try {
-        const response = await api.post('/connections/disconnect');
+        const response = await api.post(`/connections/disconnect/${requestId}`);
         return response.data;
     } catch (error) {
         console.error("Disconnecting connection failed: ", error);

@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.pandad.match_me.dto.RespondDTO;
-import com.pandad.match_me.models.Connections;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.services.ConnectionsService;
 
@@ -69,18 +68,19 @@ public class ConnectionsController {
     }
 
     @GetMapping("requests")
-    public ResponseEntity<?> getRequests(@RequestParam Long receiverId, Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
-        }
+    public ResponseEntity<?> getRequests(Authentication auth) {
+        Long userId = getAuthenticatedUserId(auth);
 
-        Object principal = auth.getPrincipal();
-        if (!(principal instanceof User)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
-        }
-
-        List<Connections> requests = service.getRequests(receiverId);
+        List<Long> requests = service.getIncomingRequests(userId);
         return ResponseEntity.ok().body(requests);
+    }
+
+    @GetMapping("requests/sent")
+    public ResponseEntity<?> getSentRequests(Authentication auth) {
+        Long userId = getAuthenticatedUserId(auth);
+
+        List<Long> sent = service.getSentRequests(userId);
+        return ResponseEntity.ok().body(sent);
     }
 
     @GetMapping
