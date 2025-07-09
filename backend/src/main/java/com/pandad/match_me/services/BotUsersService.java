@@ -38,7 +38,7 @@ public class BotUsersService {
         try {
             for (int i = 0; i < count; i++) {
                 User bot = new User();
-                bot.setUsername(faker.name().username());
+                bot.setUsername(faker.name().username().replace(".", ""));
                 bot.setEmail(faker.internet().emailAddress());
                 bot.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
                 userRepository.save(bot);

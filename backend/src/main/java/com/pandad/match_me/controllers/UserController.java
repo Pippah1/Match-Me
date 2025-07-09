@@ -1,7 +1,7 @@
 package com.pandad.match_me.controllers;
 
-import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -23,6 +23,7 @@ import com.pandad.match_me.dto.ProfileDTO;
 import com.pandad.match_me.dto.UserRequestDTO;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.repositories.UserRepository;
+import com.pandad.match_me.services.ProfileAccessService;
 import com.pandad.match_me.services.UserService;
 
 @RestController
@@ -33,6 +34,9 @@ public class UserController {
 
     @Autowired
     private UserRepository userRepo;
+
+    @Autowired
+    private ProfileAccessService accessService;
 
     private Long getAuthenticatedUserId(Authentication auth) { 
         Object principal = auth.getPrincipal();
@@ -106,18 +110,22 @@ public class UserController {
 
     @GetMapping("/users/{id}")
     public ResponseEntity<?> getProfile(@PathVariable("id") Long id, Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
-        }
+        Long userId = getAuthenticatedUserId(auth);
 
-        Object principal = auth.getPrincipal();
-        if (!(principal instanceof User)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
+        boolean access = accessService.canAccessProfile(userId, id);
+        if (access) {
+            Optional<User> targetUserOpt = userRepo.findById(id);
+            if (targetUserOpt.isPresent()) {
+            User targetUser = targetUserOpt.get();
+                return ResponseEntity.ok(Map.of(
+                    "username", targetUser.getUsername(),
+                    "profilePic", targetUser.getProfilePictureUrl()
+                ));
+            }
+            return ResponseEntity.ok(Map.of());
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
         }
-
-        User authenticatedUser = (User) principal;
-        
-        return ResponseEntity.ok(Map.of("username", authenticatedUser.getUsername(), "userId" , authenticatedUser.getId()));
     }
 
     @GetMapping("/me")
@@ -128,12 +136,5 @@ public class UserController {
             .orElseThrow(() -> new RuntimeException("User not found"));
 
         return ResponseEntity.ok(Map.of("username", user.getUsername(), "profilePic" , user.getProfilePictureUrl()));
-    }
-
-    //THIS CONTROLLER ONLY FOR TESTING
-    @GetMapping("/all")
-    public ResponseEntity<?> getAllUsers() {
-        List<User> users = userService.getAllUsers();
-        return ResponseEntity.ok().body(users);
     }
 }

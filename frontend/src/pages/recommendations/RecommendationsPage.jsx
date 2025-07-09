@@ -2,7 +2,7 @@ import { useState } from "react";
 import Header from "../../components/Header";
 import { useAuth } from "../../contexts/AuthContext";
 import api from "../../services/api";
-import { fetchRecommendations } from "../../services/userService";
+import { fetchOtherUser, fetchRecommendations } from "../../services/userService";
 
 const RecommendationsPage = () => {
     const [error, setError] = useState("");
@@ -12,24 +12,28 @@ const RecommendationsPage = () => {
 
     const findRecommendations = async () => {
         try {
-            const response = await fetchRecommendations();
-            console.log(response);
+            const ids = await fetchRecommendations();
+            console.log(ids);
 
-            setUsers(response);
+            const userPromises = ids.map(id => fetchOtherUser(id));
+            const usersData = await Promise.all(userPromises);
+
+            console.log("Fetched users data:", usersData);
+            setUsers(usersData);
         } catch (error) {
-            console.error("Creating bio failed: ", error);
-            setError("Failed to create profile");
+            console.error("Fetching recommendations failed: ", error);
+            setError("Failed to fetch recommendations");
         }
     }
 
     return (
         <>
             <Header></Header>
-            {users && (
-                users.map((user) => {
-                    <h2>{user}</h2>
-                })
-            )}
+            {users && users.map((user) => (
+                <div key={user.id}>
+                    <h2>{user.username}</h2>
+                </div>
+            ))}
             <button onClick={findRecommendations}>Find recommendations</button>
         </>
     )

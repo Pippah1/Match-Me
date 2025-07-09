@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -89,11 +88,5 @@ public class UserService {
         .orElseThrow(() -> new RuntimeException("User not found"));
 
         return user.getAboutMe();
-    }
-
-    //ONLY FOR TESTING RN
-    public List<User> getAllUsers() {
-        List<User> users = userRepository.findAll();
-        return users;
-    }
+    } 
 }
