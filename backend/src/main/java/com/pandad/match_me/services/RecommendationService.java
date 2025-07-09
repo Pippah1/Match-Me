@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.pandad.match_me.exceptions.NoCandidatesFoundException;
+import com.pandad.match_me.exceptions.NoPreferencesFoundException;
 import com.pandad.match_me.models.Bio;
 import com.pandad.match_me.models.Preferences;
 import com.pandad.match_me.models.enums.Interests;
@@ -29,7 +30,7 @@ public class RecommendationService {
 
     public List<Long> findMatchesForUser(Long userId) {
         Preferences prefs = prefRepo.findByUserId(userId)
-        .orElseThrow(() -> new RuntimeException("Preferences not found"));
+        .orElseThrow(() -> new NoPreferencesFoundException("Preferences not found"));
 
         List<Bio> candidates = bioRepo.filterAllBios(userId, prefs.getLowestAge(), prefs.getHighestAge(), prefs.getPreferredCounty());
         if (candidates.isEmpty()) {

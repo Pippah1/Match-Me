@@ -5,10 +5,14 @@ import org.springframework.stereotype.Service;
 
 import com.pandad.match_me.dto.BioRequestDTO;
 import com.pandad.match_me.dto.BioResponseDTO;
+import com.pandad.match_me.exceptions.NoBioFoundException;
+import com.pandad.match_me.exceptions.NoUserFoundException;
 import com.pandad.match_me.models.Bio;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.repositories.BioRepository;
 import com.pandad.match_me.repositories.UserRepository;
+
+//error handling done
 
 @Service
 public class BioService {
@@ -21,7 +25,7 @@ public class BioService {
     
     public boolean createBioForUser(Long id, BioRequestDTO requestBio) {
         User user = userRepo.findById(id)
-        .orElseThrow(() -> new RuntimeException("User not found"));
+        .orElseThrow(() -> new NoUserFoundException("User not found"));
 
         Bio bio = new Bio();
         bio.setUser(user);
@@ -37,10 +41,8 @@ public class BioService {
 
     public BioResponseDTO getBioByUserId(Long userId) {
         Bio bio = bioRepo.findByUserId(userId)
-        .orElseThrow(() -> new RuntimeException("Bio not found"));
+        .orElseThrow(() -> new NoBioFoundException("Bio not found"));
 
         return new BioResponseDTO(bio.getGender(), bio.getAge(), bio.getLanguages(), bio.getInterests(), bio.getCounty());
     }
 }
-
-//SEND DTO NOT ENTIRE THING

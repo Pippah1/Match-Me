@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 
 import com.pandad.match_me.dto.PreferencesRequestDTO;
 import com.pandad.match_me.dto.PreferencesResponseDTO;
+import com.pandad.match_me.exceptions.NoPreferencesFoundException;
+import com.pandad.match_me.exceptions.NoUserFoundException;
 import com.pandad.match_me.models.Preferences;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.repositories.PreferencesRepository;
@@ -20,7 +22,7 @@ public class PreferencesService {
     
     public boolean createPreferencesForUser(Long id, PreferencesRequestDTO preferences) {
         User user = userRepo.findById(id)
-        .orElseThrow(() -> new RuntimeException("User not found"));
+        .orElseThrow(() -> new NoUserFoundException("User not found"));
 
         Preferences prefs = new Preferences();
         prefs.setUser(user);
@@ -37,7 +39,7 @@ public class PreferencesService {
 
     public PreferencesResponseDTO getPreferencesByUserId(Long userId) {
         Preferences prefs = prefRepo.findByUserId(userId)
-        .orElseThrow(() -> new RuntimeException("Preferences not found"));
+        .orElseThrow(() -> new NoPreferencesFoundException("Preferences not found"));
 
         return new PreferencesResponseDTO(
             prefs.getPreferredGender(),

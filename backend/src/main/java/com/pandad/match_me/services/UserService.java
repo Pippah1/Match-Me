@@ -13,6 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.pandad.match_me.dto.ProfileDTO;
 import com.pandad.match_me.dto.UserRequestDTO;
+import com.pandad.match_me.exceptions.NoUserFoundException;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.repositories.UserRepository;
 
@@ -75,7 +76,7 @@ public class UserService {
 
     public boolean createAboutMe(Long userId, ProfileDTO profileDTO) {
         User user = userRepository.findById(userId)
-        .orElseThrow(() -> new RuntimeException("User not found"));
+        .orElseThrow(() -> new NoUserFoundException("User not found"));
 
         user.setAboutMe(profileDTO.getAboutMe());
 
@@ -85,7 +86,7 @@ public class UserService {
 
     public String getAboutMeByUserId(Long userId) {
         User user = userRepository.findById(userId)
-        .orElseThrow(() -> new RuntimeException("User not found"));
+        .orElseThrow(() -> new NoUserFoundException("User not found"));
 
         return user.getAboutMe();
     } 
