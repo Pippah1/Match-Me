@@ -13,6 +13,7 @@ const RecommendationsPage = () => {
     const findRecommendations = async () => {
         try {
             const response = await fetchRecommendations();
+            console.log(response);
 
             setUsers(response);
         } catch (error) {

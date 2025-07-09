@@ -56,6 +56,8 @@ public class BotUsersService {
                     int index = faker.random().nextInt(Languages.values().length);
                     randomLanguages.add(allLanguages[index]);
                 }
+                List<Languages> putLanguages = new ArrayList<>(randomLanguages);
+                botBio.setLanguages(putLanguages);
 
                 Interests[] allInterests = Interests.values();
                 int numOfInterests = faker.number().numberBetween(3, 5);

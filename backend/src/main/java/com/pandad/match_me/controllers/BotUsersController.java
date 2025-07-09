@@ -18,8 +18,8 @@ public class BotUsersController {
     @PostMapping("/bots/{botCount}")
     public ResponseEntity<?> createBotUsers(@PathVariable("botCount") Integer count) {
 
-        if (count < 100 || count > 200) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Minimum amount of created bots at one time is 100 and maximum is 200");
+        if (count < 10 || count > 200) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Minimum amount of created bots at one time is 10 and maximum is 200");
         }
 
         boolean savedUsers = botUsersService.createBotUsers(count);
