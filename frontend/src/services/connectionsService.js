@@ -1,19 +1,15 @@
-export const sendRequest = async (requesterId, receiverId, token) => {
-  const response = await fetch("http://localhost:8081/connections/request", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ requesterId, receiverId })
-  });
+import api from "./api";
 
-  if (!response.ok) {
-    throw new Error("Sending request failed");
-  }
-
-  return response.json();
-};
+export const sendRequest = async(receiverId) => {
+    try {
+        console.log("this is", receiverId);
+        const response = await api.post(`/connections/request/${receiverId}`);
+        return response;
+    } catch (error) {
+        console.error("Sending connection request failed: ", error);
+        throw error;
+    }
+}
 
 export const respondToRequest = async (requestId, accept, token) => {
     const response = await fetch("http://localhost:8081/connections/respond", {

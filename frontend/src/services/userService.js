@@ -3,7 +3,6 @@ import api from "./api";
 export const fetchUser = async () => {
   try {
     const response = await api.get('/me');
-    console.log(response.data);
     return response.data;
   } catch (error) {
     console.error("Fetching user failed: ", error);

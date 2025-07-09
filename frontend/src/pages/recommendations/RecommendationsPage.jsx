@@ -2,10 +2,13 @@ import { useState } from "react";
 import Header from "../../components/Header";
 import { useAuth } from "../../contexts/AuthContext";
 import { fetchOtherUser, fetchOtherUserBio, fetchRecommendations } from "../../services/userService";
+import { sendRequest } from "../../services/connectionsService";
 
 const RecommendationsPage = () => {
     const [error, setError] = useState("");
+    const [infoMessages, setInfoMessages] = useState({});
     const [users, setUsers] = useState([]);
+
 
     const { token, user } = useAuth();
 
@@ -36,19 +39,42 @@ const RecommendationsPage = () => {
         }
     }
 
+    const connectionRequest = async (receiverId) => {
+        try {
+            const response = await sendRequest(receiverId);
+            const message = response.data;
+            setInfoMessages(prev => ({
+                ...prev,
+                [receiverId]: message
+            }));
+        } catch (error) {
+            console.error("Sending connection request failed: ", error);
+            setError("Failed to send connection request");
+        }
+    }
+
     return (
         <>
             <Header></Header>
             {users.length > 0 ? (
                 users.map((user) => (
                     <div key={user.id}>
-                        <h2>{user.account.username}</h2>
-                        <p>Age: {user.bio.age}</p>
-                        <p>Gender: {user.bio.gender}</p>
-                        <p>Languages: {user.bio.languages}</p>
-                        <p>Interests: {user.bio.interests}</p>
-                        <p>County: {user.bio.county}</p>
+                        <div>
+                            <h2>{user.account.username}</h2>
+                            <p>Age: {user.bio.age}</p>
+                            <p>Gender: {user.bio.gender}</p>
+                            <p>Languages: {user.bio.languages.join(", ")}</p>
+                            <p>Interests: {user.bio.interests.join(", ")}</p>
+                            <p>County: {user.bio.county}</p>
+                        </div>
+
+                        <button onClick={() => connectionRequest(user.id)}>Connect</button>
+                        <button >Dismiss</button>
+                        {infoMessages[user.id] && (
+                            <p style={{ color: "red" }}>{infoMessages[user.id]}</p>
+                        )}
                     </div>
+                    
                 ))
             ) : (
                 <p>No recommendations yet.</p>
