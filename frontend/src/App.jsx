@@ -7,6 +7,7 @@ import HomePage from "./pages/homepage/HomePage";
 import CreateUser from "./pages/create_profile/CreateUser";
 import CreatePreferences from './pages/create_profile/CreatePreferences';
 import RecommendationsPage from './pages/recommendations/RecommendationsPage';
+import ConnectionsPage from './pages/connections/ConnectionsPage';
 
 function PrivateRoute({ children }) {
   const { token } = useAuth();
@@ -36,7 +37,7 @@ function App() {
 
             <Route path="/connections" element={            
               <PrivateRoute>
-                <HomePage />
+                <ConnectionsPage />
               </PrivateRoute>           
             } />
             

@@ -42,7 +42,7 @@ public class Connections {
         this.id = id;
     }
 
-    public User setRequester() {
+    public User getRequester() {
         return requester;
     }
 

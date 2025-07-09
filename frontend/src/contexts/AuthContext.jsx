@@ -15,7 +15,6 @@ export const AuthProvider = ({ children }) => {
                 try {
                     const res = await fetchUser();
                     setUser(res);
-                    console.log(user);
                 } catch (error) {
                     console.log(error);
                     if (error.response && error.response.status === 401) {

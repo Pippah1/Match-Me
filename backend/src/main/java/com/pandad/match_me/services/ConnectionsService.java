@@ -1,6 +1,7 @@
 package com.pandad.match_me.services;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -71,12 +72,22 @@ public class ConnectionsService {
         return requests;
     }
 
-    public List<Connections> getConnections(Long requesterId) {
+    public List<Long> getConnections(Long requesterId) {
         User user = userRepo.findById(requesterId).orElseThrow();
 
-        List<Connections> connections = connectionsRepo.findByRequesterOrReceiverAndStatus(user, user, RequestStatus.ACCEPTED);
+        List<Connections> connections = connectionsRepo.findByRequesterAndStatusOrReceiverAndStatus(user, RequestStatus.ACCEPTED, user, RequestStatus.ACCEPTED);
 
-        return connections;
+        List<Long> connectedUserIds = connections.stream()
+        .map(connection -> {
+            if (connection.getRequester().getId().equals(requesterId)) {
+                return connection.getReceiver().getId();
+            } else {
+                return connection.getRequester().getId();
+            }
+        })
+        .collect(Collectors.toList());
+
+        return connectedUserIds;
     }
 
     public boolean unAddConnection(Long requestId) {

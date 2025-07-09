@@ -84,17 +84,10 @@ public class ConnectionsController {
     }
 
     @GetMapping
-    public ResponseEntity<?> getConnections(@RequestParam Long requesterId, Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
-        }
+    public ResponseEntity<?> getConnections(Authentication auth) {
+        Long userId = getAuthenticatedUserId(auth);
 
-        Object principal = auth.getPrincipal();
-        if (!(principal instanceof User)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
-        }
-
-        List<Connections> connections = service.getRequests(requesterId);
+        List<Long> connections = service.getConnections(userId);
         return ResponseEntity.ok().body(connections);
     }
 
