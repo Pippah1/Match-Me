@@ -1,5 +1,6 @@
 package com.pandad.match_me.services;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -34,7 +35,7 @@ public class RecommendationService {
 
         List<Bio> candidates = bioRepo.filterAllBios(userId, prefs.getLowestAge(), prefs.getHighestAge(), prefs.getPreferredCounty());
         if (candidates.isEmpty()) {
-            throw new NoCandidatesFoundException("No new candidates found");
+            return Collections.emptyList();
         }
 
         List<Long> connectedIds = connectionsRepo.findAllConnectedUserIds(userId);
@@ -44,7 +45,7 @@ public class RecommendationService {
         .collect(Collectors.toList());
 
         if (filteredCandidates.isEmpty()) {
-            throw new NoCandidatesFoundException("No new candidates found");
+            return Collections.emptyList();
         }
 
         filteredCandidates.sort((bio1, bio2) -> {

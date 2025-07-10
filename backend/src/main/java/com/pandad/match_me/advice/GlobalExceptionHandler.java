@@ -13,23 +13,13 @@ import com.pandad.match_me.exceptions.NoUserFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(NoCandidatesFoundException.class)
-    public ResponseEntity<String> handleNoCandidatesFound(NoCandidatesFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
-    }
-
-    @ExceptionHandler(NoBioFoundException.class)
-    public ResponseEntity<String> handleNoBioFound(NoBioFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
-    }
-
-    @ExceptionHandler(NoUserFoundException.class)
-    public ResponseEntity<String> handleNoUserFound(NoUserFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
-    }
-
-    @ExceptionHandler(NoPreferencesFoundException.class)
-    public ResponseEntity<String> handleNoPreferencesFound(NoPreferencesFoundException ex) {
+    @ExceptionHandler({
+        NoCandidatesFoundException.class,
+        NoBioFoundException.class,
+        NoUserFoundException.class,
+        NoPreferencesFoundException.class
+    })
+    public ResponseEntity<String> handleNotFoundExceptions(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
 }

@@ -24,7 +24,9 @@ public class PreferencesService {
         User user = userRepo.findById(id)
         .orElseThrow(() -> new NoUserFoundException("User not found"));
 
-        Preferences prefs = new Preferences();
+        Preferences prefs = prefRepo.findByUserId(id)
+        .orElse(new Preferences());
+        
         prefs.setUser(user);
         prefs.setPreferredGender(preferences.getPreferredGender());
         prefs.setLowestAge(preferences.getLowestAge());

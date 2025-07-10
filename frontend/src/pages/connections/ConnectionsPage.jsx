@@ -3,7 +3,6 @@ import Header from "../../components/Header";
 import { getConnections, getRequests, getSentRequests } from "../../services/connectionsService";
 import { fetchOtherUser, fetchOtherUserBio } from "../../services/userService";
 
-
 const ConnectionsPage = () => {
     const [connectionsError, setConnectionsError] = useState("");
     const [requestsError, setRequestsError] = useState("");
@@ -12,25 +11,22 @@ const ConnectionsPage = () => {
     const [pendingUsers, setPendingUsers] = useState([]);
     const [sentUsers, setSentUsers] = useState([]);
 
+    const fetchUsersWithBios = async (ids) => {
+        const userPromises = ids.map(async (id) => {
+            const userRes = await fetchOtherUser(id);
+            const bioRes = await fetchOtherUserBio(id);
+            return { id, account: userRes, bio: bioRes };
+        });
+        return await Promise.all(userPromises);
+    };
+
     useEffect(() => {
         const findConnections = async () => {
             try {
                 const ids = await getConnections();
                 console.log("from where", ids);
 
-                const userPromises = ids.map(async (id) => {
-                    const userRes = await fetchOtherUser(id);
-                
-                    const bioRes = await fetchOtherUserBio(id);
-                
-                    return {
-                        id: id,
-                        account: userRes,
-                        bio: bioRes
-                    }               
-                });
-
-                const usersData = await Promise.all(userPromises);
+                const usersData = await fetchUsersWithBios(ids);
 
                 console.log("Fetched users data:", usersData);
                 setUsers(usersData);
@@ -49,19 +45,7 @@ const ConnectionsPage = () => {
                 const ids = await getRequests();
                 console.log("from somewhere else", ids);
 
-                const userPromises = ids.map(async (id) => {
-                    const userRes = await fetchOtherUser(id);
-                
-                    const bioRes = await fetchOtherUserBio(id);
-                
-                    return {
-                        id: id,
-                        account: userRes,
-                        bio: bioRes
-                    }               
-                });
-
-                const usersData = await Promise.all(userPromises);
+                const usersData = await fetchUsersWithBios(ids);
 
                 console.log("Fetched users data:", usersData);
                 setPendingUsers(usersData);
@@ -80,19 +64,7 @@ const ConnectionsPage = () => {
                 const ids = await getSentRequests();
                 console.log("from the third place", ids);
 
-                const userPromises = ids.map(async (id) => {
-                    const userRes = await fetchOtherUser(id);
-                
-                    const bioRes = await fetchOtherUserBio(id);
-                
-                    return {
-                        id: id,
-                        account: userRes,
-                        bio: bioRes
-                    }               
-                });
-
-                const usersData = await Promise.all(userPromises);
+                const usersData = await fetchUsersWithBios(ids);
 
                 console.log("Fetched users data:", usersData);
                 setSentUsers(usersData);
