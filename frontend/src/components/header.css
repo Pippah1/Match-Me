@@ -7,11 +7,20 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.3rem 1rem;
-  background-color: #e63946; /* light grey */
+  background-color: #e63946;
   border-bottom: 1px solid #e63946;
   font-family: Arial, sans-serif;
-  position: relative;
   z-index: 10;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1rem;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 0.5rem;
 }
 
 nav {
@@ -39,4 +48,24 @@ nav a:hover {
     margin-bottom: 0.3rem;
     flex-direction: column;
   }
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.modal-content {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  min-width: 300px;
 }
