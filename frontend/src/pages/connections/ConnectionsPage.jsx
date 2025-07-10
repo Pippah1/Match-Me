@@ -5,7 +5,9 @@ import { fetchOtherUser, fetchOtherUserBio } from "../../services/userService";
 
 
 const ConnectionsPage = () => {
-    const [error, setError] = useState("");
+    const [connectionsError, setConnectionsError] = useState("");
+    const [requestsError, setRequestsError] = useState("");
+    const [sentRequestsError, setSentRequestsError] = useState("");
     const [users, setUsers] = useState([]);
     const [pendingUsers, setPendingUsers] = useState([]);
     const [sentUsers, setSentUsers] = useState([]);
@@ -34,7 +36,7 @@ const ConnectionsPage = () => {
                 setUsers(usersData);
             } catch (error) {
                 console.error("Fetching connections failed: ", error);
-                setError("Failed to fetch connections");
+                setConnectionsError("Failed to fetch connections");
             }
         }
 
@@ -65,7 +67,7 @@ const ConnectionsPage = () => {
                 setPendingUsers(usersData);
             } catch (error) {
                 console.error("Fetching requests failed: ", error);
-                setError("Failed to fetch requests");
+                setRequestsError("Failed to fetch requests");
             }
         }
 
@@ -96,7 +98,7 @@ const ConnectionsPage = () => {
                 setSentUsers(usersData);
             } catch (error) {
                 console.error("Fetching sent requests failed: ", error);
-                setError("Failed to fetch sent requests");
+                setSentRequestsError("Failed to fetch sent requests");
             }
         }
 
@@ -106,6 +108,9 @@ const ConnectionsPage = () => {
     return (
         <div>
             <Header></Header>
+            {connectionsError && <p>{connectionsError}</p>}
+            {requestsError && <p>{requestsError}</p>}
+            {sentRequestsError && <p>{sentRequestsError}</p>}
 
             <h1>Connections</h1>
 
