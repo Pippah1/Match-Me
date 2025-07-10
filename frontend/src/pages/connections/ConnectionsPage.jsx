@@ -108,12 +108,9 @@ const ConnectionsPage = () => {
     return (
         <div>
             <Header></Header>
-            {connectionsError && <p>{connectionsError}</p>}
-            {requestsError && <p>{requestsError}</p>}
-            {sentRequestsError && <p>{sentRequestsError}</p>}
 
             <h1>Connections</h1>
-
+            {connectionsError && <p>{connectionsError}</p>}
             {users.length > 0 ? (
                 users.map((user) => (
 
@@ -137,7 +134,7 @@ const ConnectionsPage = () => {
             )}
 
             <h1>Pending requests</h1>
-
+            {requestsError && <p>{requestsError}</p>}
             {pendingUsers.length > 0 ? (
                 pendingUsers.map((user) => (
 
@@ -162,7 +159,7 @@ const ConnectionsPage = () => {
             )}
 
             <h1>Sent requests</h1>
-
+            {sentRequestsError && <p>{sentRequestsError}</p>}
             {sentUsers.length > 0 ? (
                 sentUsers.map((user) => (
 
