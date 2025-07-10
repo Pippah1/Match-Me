@@ -1,10 +1,10 @@
 import './header.css'
 import { useState } from 'react';
 import { Link } from "react-router";
-import { useAuth } from '../contexts/AuthContext.jsx';
+import { useAuth } from '../../contexts/AuthContext.jsx';
 
 function Header() {
-  const { token, user, logout } = useAuth();
+  const { user, logout } = useAuth();
   const [showProfileModal, setShowProfileModal] = useState(false);
 
   const handleProfileClick = () => {
@@ -37,8 +37,7 @@ function Header() {
             <h3>Profile Info</h3>
 
             <p>Username: {user?.username}</p>
-            {/* You can display bio info here, fetched via context or API */}
-            {/* Example placeholders: */}
+            
             <p>Age: {user?.bio?.age}</p>
             <p>Gender: {user?.bio?.gender}</p>
 

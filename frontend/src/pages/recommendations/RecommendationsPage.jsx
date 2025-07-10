@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Header from "../../components/Header";
+import Header from "../../components/header/Header";
 import { useAuth } from "../../contexts/AuthContext";
 import { fetchOtherUser, fetchOtherUserBio, fetchRecommendations } from "../../services/userService";
 import { dismissRecommendation, sendRequest } from "../../services/connectionsService";

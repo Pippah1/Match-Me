@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import Header from "../../components/Header";
+import Header from "../../components/header/Header";
 import { getConnections, getRequests, getSentRequests } from "../../services/connectionsService";
 import { fetchOtherUser, fetchOtherUserBio } from "../../services/userService";
 
@@ -19,6 +19,22 @@ const ConnectionsPage = () => {
         });
         return await Promise.all(userPromises);
     };
+
+    const UserCard = ({ user, actions }) => (
+      <div className="user-card">
+        <h2>{user.account.username}</h2>
+        <p>Age: {user.bio.age}</p>
+        <p>Gender: {user.bio.gender}</p>
+        <p>Languages: {user.bio.languages.join(", ")}</p>
+        <p>Interests: {user.bio.interests.join(", ")}</p>
+        <p>County: {user.bio.county}</p>
+
+        <div className="user-actions">
+          {actions}
+        </div>
+      </div>
+    );
+
 
     useEffect(() => {
         const findConnections = async () => {
@@ -81,77 +97,63 @@ const ConnectionsPage = () => {
         <div>
             <Header></Header>
 
-            <h1>Connections</h1>
-            {connectionsError && <p>{connectionsError}</p>}
-            {users.length > 0 ? (
+            <section>
+              <h1>Connections</h1>
+              {connectionsError && <p>{connectionsError}</p>}
+              {users.length > 0 ? (
                 users.map((user) => (
-
-                <div key={user.id}>
-                    <div>
-                        <h2>{user.account.username}</h2>
-                        <p>Age: {user.bio.age}</p>
-                        <p>Gender: {user.bio.gender}</p>
-                        <p>Languages: {user.bio.languages.join(", ")}</p>
-                        <p>Interests: {user.bio.interests.join(", ")}</p>
-                        <p>County: {user.bio.county}</p>
-                    </div>
-
-                    <button>Chat</button>
-                    <button>Disconnect</button>
-                </div>
-                    
+                  <UserCard
+                    key={user.id}
+                    user={user}
+                    actions={
+                      <>
+                        <button onClick={() => setChatUser(user)}>Chat</button>
+                        <button>Disconnect</button>
+                      </>
+                    }
+                  />
                 ))
-            ) : (
+              ) : (
                 <p>No connections yet.</p>
-            )}
-
-            <h1>Pending requests</h1>
-            {requestsError && <p>{requestsError}</p>}
-            {pendingUsers.length > 0 ? (
+              )}
+            </section>
+          
+            <section>
+              <h1>Pending requests</h1>
+              {requestsError && <p>{requestsError}</p>}
+              {pendingUsers.length > 0 ? (
                 pendingUsers.map((user) => (
-
-                <div key={user.id}>
-                    <div>
-                        <h2>{user.account.username}</h2>
-                        <p>Age: {user.bio.age}</p>
-                        <p>Gender: {user.bio.gender}</p>
-                        <p>Languages: {user.bio.languages.join(", ")}</p>
-                        <p>Interests: {user.bio.interests.join(", ")}</p>
-                        <p>County: {user.bio.county}</p>
-                    </div>
-
-                    <button>Accept</button>
-                    <button>Decline</button>
-
-                </div>
-                    
+                  <UserCard
+                    key={user.id}
+                    user={user}
+                    actions={
+                      <>
+                        <button>Accept</button>
+                        <button>Decline</button>
+                      </>
+                    }
+                  />
                 ))
-            ) : (
+              ) : (
                 <p>No pending requests.</p>
-            )}
-
-            <h1>Sent requests</h1>
-            {sentRequestsError && <p>{sentRequestsError}</p>}
-            {sentUsers.length > 0 ? (
+              )}
+            </section>
+          
+            <section>
+              <h1>Sent requests</h1>
+              {sentRequestsError && <p>{sentRequestsError}</p>}
+              {sentUsers.length > 0 ? (
                 sentUsers.map((user) => (
-
-                <div key={user.id}>
-                    <div>
-                        <h2>{user.account.username}</h2>
-                        <p>Age: {user.bio.age}</p>
-                        <p>Gender: {user.bio.gender}</p>
-                        <p>Languages: {user.bio.languages.join(", ")}</p>
-                        <p>Interests: {user.bio.interests.join(", ")}</p>
-                        <p>County: {user.bio.county}</p>
-                    </div>
-
-                    <button>Cancel Request</button>
-                </div>
-                    
+                  <UserCard
+                    key={user.id}
+                    user={user}
+                    actions={<button>Cancel Request</button>}
+                  />
                 ))
-            ) : (
+              ) : (
                 <p>No sent requests.</p>
-            )}
+              )}
+            </section>
 
         </div>
     );
