@@ -26,6 +26,9 @@ public interface ConnectionsRepository extends JpaRepository<Connections, Long> 
        "FROM Connections c " +
        "WHERE c.requester.id = :userId OR c.receiver.id = :userId")
     List<Long> findAllConnectedUserIds(@Param("userId") Long userId);
+
+    @Query("SELECT c FROM Connections c WHERE ((c.requester = :user1 AND c.receiver = :user2) OR (c.requester = :user2 AND c.receiver = :user1)) AND c.status = 'ACCEPTED'")
+    Optional<Connections> findAcceptedConnectionBetween(@Param("user1") User user1, @Param("user2") User user2);
 }
 
 //Check if a request already exists

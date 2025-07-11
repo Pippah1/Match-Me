@@ -131,12 +131,18 @@ public class ConnectionsService {
         }
     }
 
-    public boolean unAddConnection(Long requestId) {
-        Connections request = connectionsRepo.findById(requestId).orElseThrow();
+    public boolean unAddConnection(Long id, Long userId) {
+        User user1 = userRepo.findById(id).orElseThrow();
+        User user2 = userRepo.findById(userId).orElseThrow();
 
-        connectionsRepo.delete(request);
+        Optional<Connections> request = connectionsRepo.findAcceptedConnectionBetween(user1, user2);
 
-        return true;
+        if (request.isPresent()) {
+            connectionsRepo.delete(request.get());
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public boolean hasConnectionRequestBetween(Long userId1, Long userId2) {

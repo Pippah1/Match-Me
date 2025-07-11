@@ -74,9 +74,9 @@ export const getConnections = async () => { //Nothing needed cause receiver id i
     }
 }
 
-export const disconnectConnection = async (requestId) => { //needs request id
+export const disconnectConnection = async (id) => { //needs request id
     try {
-        const response = await api.delete(`/connections/disconnect/${requestId}`);
+        const response = await api.delete(`/connections/disconnect/${id}`);
         return response.data;
     } catch (error) {
         console.error("Disconnecting connection failed: ", error);

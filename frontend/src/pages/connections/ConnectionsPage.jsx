@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Header from "../../components/header/Header";
-import { getConnections, getRequests, getSentRequests, requestCancel, respondToRequest } from "../../services/connectionsService";
+import { disconnectConnection, getConnections, getRequests, getSentRequests, requestCancel, respondToRequest } from "../../services/connectionsService";
 import { fetchOtherUser, fetchOtherUserBio } from "../../services/userService";
 
 const ConnectionsPage = () => {
@@ -20,6 +20,19 @@ const ConnectionsPage = () => {
         });
         return await Promise.all(userPromises);
     };
+
+    const disconnect = async(id) => {
+        try {
+            const response = await disconnectConnection(id);
+            setInfoMessages(prev => ({
+                ...prev,
+                [id]: response.data
+            }));
+        } catch (error) {
+            console.error("Failed to respond to request: ", error);
+            setConnectionsError("Failed to respond to request");
+        }
+    }
 
     const connectionResponse = async (requesterId, accept) => {
         try {
@@ -139,7 +152,7 @@ const ConnectionsPage = () => {
                     actions={
                       <>
                         <button >Chat</button>
-                        <button >Disconnect</button>
+                        <button onClick={() => disconnect(user.id)}>Disconnect</button>
                       </>
                     }
                     infoMessage={infoMessages[user.id]}

@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -95,18 +94,12 @@ public class ConnectionsController {
         return ResponseEntity.ok(success ? "Request canceled" : "Failed to cancel request");
     }
 
-    @DeleteMapping("/disconnect")
-    public ResponseEntity<?> disconnect(@RequestParam Long requesterId, Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
-        }
+    @DeleteMapping("/disconnect/{id}")
+    public ResponseEntity<?> disconnect(@PathVariable Long id, Authentication auth) {
+        Long userId = getAuthenticatedUserId(auth);
 
-        Object principal = auth.getPrincipal();
-        if (!(principal instanceof User)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
-        }
-
-        boolean success = service.unAddConnection(requesterId);
+        boolean success = service.unAddConnection(id, userId);
+        
         return ResponseEntity.ok(success ? "Disconnected" : "Failed to disconnect user");
     }
 }
