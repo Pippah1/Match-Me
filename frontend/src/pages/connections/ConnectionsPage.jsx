@@ -26,7 +26,7 @@ const ConnectionsPage = () => {
             const response = await respondToRequest(requesterId, accept);
             setInfoMessages(prev => ({
                 ...prev,
-                [requesterId]: response
+                [requesterId]: response.data
             }));
         } catch (error) {
             console.error("Failed to respond to request: ", error);
@@ -39,7 +39,7 @@ const ConnectionsPage = () => {
             const response = await requestCancel(receiverId);
             setInfoMessages(prev => ({
                 ...prev,
-                [receiverId]: response
+                [receiverId]: response.data
             }));
         } catch (error) {
             console.error("Failed to cancel request: ", error);
@@ -47,7 +47,7 @@ const ConnectionsPage = () => {
         }
     }
 
-    const UserCard = ({ user, actions }) => (
+    const UserCard = ({ user, actions, infoMessage }) => (
       <div className="user-card">
         <h2>{user.account.username}</h2>
         <p>Age: {user.bio.age}</p>
@@ -59,6 +59,10 @@ const ConnectionsPage = () => {
         <div className="user-actions">
           {actions}
         </div>
+
+        {infoMessage && (
+          <p className="info-message">{infoMessage}</p>
+        )}
       </div>
     );
 
@@ -138,6 +142,7 @@ const ConnectionsPage = () => {
                         <button >Disconnect</button>
                       </>
                     }
+                    infoMessage={infoMessages[user.id]}
                   />
                 ))
               ) : (
@@ -159,6 +164,7 @@ const ConnectionsPage = () => {
                         <button onClick={() => connectionResponse(user.id, false)}>Decline</button>
                       </>
                     }
+                    infoMessage={infoMessages[user.id]}
                   />
                 ))
               ) : (
@@ -175,6 +181,7 @@ const ConnectionsPage = () => {
                     key={user.id}
                     user={user}
                     actions={<button onClick={() => cancelRequest(user.id)}>Cancel Request</button>}
+                    infoMessage={infoMessages[user.id]}
                   />
                 ))
               ) : (
