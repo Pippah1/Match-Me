@@ -1,16 +1,30 @@
 import { useAuth } from "../../contexts/AuthContext";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "../../components/header/Header";
+import { fetchUserBio } from "../../services/userService";
 
 const HomePage = () => {
     const [error, setError] = useState("");
+    const [bio, setBio] = useState("");
 
     const { user } = useAuth();
 
-    if (error) return <h1>{error}</h1>;
+    useEffect(() => {
+        const findBio = async () => {
+            try {
+                const response = await fetchUserBio();
+                setBio(response);
+            } catch (error) {
+                console.error("Fetching bio failed: ", error);
+                setError("Failed to fetch bio");
+            }
+        }
+
+        findBio();
+    }, [])
+
     if (!user) return<h1>Loading user</h1>;
     
-
     return (
         <>
             <Header></Header>

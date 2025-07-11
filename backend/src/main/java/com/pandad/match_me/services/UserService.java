@@ -32,7 +32,7 @@ public class UserService {
     public User createUser(UserRequestDTO userDTO) {
         String hashedPassword = passwordEncoder.encode(userDTO.getPassword());
 
-        User user = new User(userDTO.getEmail().toLowerCase(), userDTO.getUsername(), hashedPassword, "standard.png", "");
+        User user = new User(userDTO.getEmail().toLowerCase(), userDTO.getUsername(), hashedPassword, "http://localhost:8081/uploads/standard.png", "");
         return userRepository.save(user);
     }
 
@@ -62,7 +62,7 @@ public class UserService {
             throw new IllegalArgumentException("Only image files allowed");
         }
 
-        String filename = UUID.randomUUID() + "-" + file.getOriginalFilename();
+        String filename = "http://localhost:8081/uploads/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
         Path filepath = Paths.get("uploads", filename);
         Files.createDirectories(filepath.getParent());
         Files.write(filepath, file.getBytes());

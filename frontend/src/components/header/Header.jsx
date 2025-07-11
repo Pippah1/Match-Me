@@ -26,7 +26,13 @@ function Header() {
         </nav>
 
         <div className="nav-links">
-          <button onClick={handleProfileClick}>Profile</button>
+          <img
+            src={user.profilePic}
+            alt={`${user.username}'s profile`}
+            onClick={handleProfileClick}
+            style={{ width: 40, height: 40, borderRadius: "50%", cursor: "pointer" }}
+            title="View Profile"
+          />
           <button onClick={logout}>Logout</button>
         </div>
       </header>
