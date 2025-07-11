@@ -3,18 +3,20 @@ package com.pandad.match_me.dto;
 import jakarta.validation.constraints.NotNull;
 
 public class RespondDTO {
-    @NotNull(message = "Request id is needed")
-    private Long requestId;
+    @NotNull(message = "Requester id is needed")
+    private Long requesterId;
 
     @NotNull(message = "Accept value is needed")
     private Boolean accept;
 
-    public Long getRequestId() {
-        return requestId;
+    public RespondDTO() {}
+
+    public Long getRequesterId() {
+        return requesterId;
     }
 
-    public void setRequestId(Long requestId) {
-        this.requestId = requestId;
+    public void setRequesterId(Long requestId) {
+        this.requesterId = requestId;
     }
 
     public Boolean getAccept() {

@@ -1,6 +1,7 @@
 package com.pandad.match_me.services;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,13 +56,19 @@ public class ConnectionsService {
         return true;
     }
 
-    public boolean respondToRequest(Long requestId, boolean accept) {
-        Connections request = connectionsRepo.findById(requestId).orElseThrow();
-        request.setStatus(accept ? RequestStatus.ACCEPTED : RequestStatus.DISMISSED);
+    public boolean respondToRequest(Long requesterId, Long receiverId, boolean accept) {
+        User user1 = userRepo.findById(requesterId).orElseThrow();
+        User user2 = userRepo.findById(receiverId).orElseThrow();
+        Optional<Connections> request = connectionsRepo.findByRequesterAndReceiverAndStatus(user1, user2, RequestStatus.PENDING);
 
-        connectionsRepo.save(request);
-
-        return true;
+        if (request.isPresent()) {
+            Connections connection = request.get();
+            connection.setStatus(accept ? RequestStatus.ACCEPTED : RequestStatus.DISMISSED);
+            connectionsRepo.save(connection);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public List<Long> getIncomingRequests(Long requesterId) {
@@ -108,6 +115,20 @@ public class ConnectionsService {
         .collect(Collectors.toList());
 
         return connectedUserIds;
+    }
+
+    public boolean deleteRequest(Long userId, Long receiverId) {
+        User user1 = userRepo.findById(userId).orElseThrow();
+        User user2 = userRepo.findById(receiverId).orElseThrow();
+
+        Optional<Connections> request = connectionsRepo.findByRequesterAndReceiver(user1, user2);
+
+        if (request.isPresent()) {
+            connectionsRepo.delete(request.get());
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public boolean unAddConnection(Long requestId) {

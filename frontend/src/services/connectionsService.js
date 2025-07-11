@@ -20,10 +20,20 @@ export const dismissRecommendation = async (receiverId) => {
     }
 }
 
-export const respondToRequest = async (requestId, accept) => { //requestId is the id for the connection, not a user also this both for dismissing and accepting connection request
+export const requestCancel = async (receiverId) => {
+    try {
+        const response = await api.delete(`/connections/cancel/${receiverId}`);
+        return response.data;
+    } catch (error) {
+        console.error("Sending connection request failed: ", error);
+        throw error;
+    }
+}
+
+export const respondToRequest = async (requesterId, accept) => {
     try {
         const response = await api.patch('/connections/respond', {
-            requestId: requestId,
+            requesterId: requesterId,
             accept: accept
         });
         return response;

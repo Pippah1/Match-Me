@@ -54,30 +54,4 @@ public class PreferencesController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed to create user preferences");
         }
     }
-
-    //@GetMapping("/users/{id}/preferences")
-    //public ResponseEntity<?> getBio(@PathVariable("id") Long id, Authentication auth) {  MOST LIKELY NOT NEEDED
-    //    if (auth == null || !auth.isAuthenticated()) {
-    //        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
-    //    }
-//
-    //    Object principal = auth.getPrincipal();
-    //    if (!(principal instanceof User)) {
-    //        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
-    //    }
-//
-    //    User authenticatedUser = (User) principal;
-//
-    //    if (!authenticatedUser.getId().equals(id)) {
-    //        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access denied");
-    //    }
-//
-    //    PreferencesResponseDTO preferences = prefService.getPreferencesByUserId(id);
-//
-    //    if (preferences == null) {
-    //        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Preferences not found");
-    //    }
-    //    
-    //    return ResponseEntity.ok(preferences);
-    //}
 }

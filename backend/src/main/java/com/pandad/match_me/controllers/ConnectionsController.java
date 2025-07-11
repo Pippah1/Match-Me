@@ -56,16 +56,9 @@ public class ConnectionsController {
 
     @PatchMapping("/respond")
     public ResponseEntity<?> respondToRequest(@RequestBody RespondDTO response, Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
-        }
+        Long userId = getAuthenticatedUserId(auth);
 
-        Object principal = auth.getPrincipal();
-        if (!(principal instanceof User)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden");
-        }
-
-        boolean success = service.respondToRequest(response.getRequestId(), response.getAccept());
+        boolean success = service.respondToRequest(response.getRequesterId(), userId, response.getAccept());
         return ResponseEntity.ok(success ? "Response saved" : "Failed to save response");
     }
 
@@ -91,6 +84,15 @@ public class ConnectionsController {
 
         List<Long> connections = service.getConnections(userId);
         return ResponseEntity.ok().body(connections);
+    }
+
+    @DeleteMapping("/cancel/{id}")
+    public ResponseEntity<?> cancelRequest(@PathVariable("id") Long receiverId, Authentication auth) {
+        Long userId = getAuthenticatedUserId(auth);
+
+        boolean success = service.deleteRequest(userId, receiverId);
+
+        return ResponseEntity.ok(success ? "Request canceled" : "Failed to cancel request");
     }
 
     @DeleteMapping("/disconnect")

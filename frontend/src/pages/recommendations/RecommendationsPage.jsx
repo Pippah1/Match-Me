@@ -12,24 +12,29 @@ const RecommendationsPage = () => {
     const findRecommendations = async () => {
         try {
             const ids = await fetchRecommendations();
-            console.log(ids);
 
-            const userPromises = ids.map(async (id) => {
-                const userRes = await fetchOtherUser(id);
+            if (!ids || ids.length === 0) {
+                setError("No more recommendations left.");
+            } else {
+                setError("");
 
-                const bioRes = await fetchOtherUserBio(id);
+                const userPromises = ids.map(async (id) => {
+                    const userRes = await fetchOtherUser(id);
 
-                return {
-                    id: id,
-                    account: userRes,
-                    bio: bioRes
-                }               
-            });
+                    const bioRes = await fetchOtherUserBio(id);
 
-            const usersData = await Promise.all(userPromises);
+                    return {
+                        id: id,
+                        account: userRes,
+                        bio: bioRes
+                    }               
+                });
 
-            console.log("Fetched users data:", usersData);
-            setUsers(usersData);
+                const usersData = await Promise.all(userPromises);
+
+                console.log("Fetched users data:", usersData);
+                setUsers(usersData);
+            }
         } catch (error) {
             console.error("Fetching recommendations failed: " + error);
             if (error.response && error.response.data) {
@@ -84,9 +89,9 @@ const RecommendationsPage = () => {
                         <div>
                             <h2>{user.account.username}</h2>
                             <p>Age: {user.bio.age}</p>
-                            <p>Gender: {user.bio.gender}</p>
-                            <p>Languages: {user.bio.languages.join(", ")}</p>
-                            <p>Interests: {user.bio.interests.join(", ")}</p>
+                            <p>Gender: {user.bio.gender.toLowerCase()}</p>
+                            <p>Languages: {user.bio.languages.join(", ").toLowerCase()}</p>
+                            <p>Interests: {user.bio.interests.join(", ").toLowerCase()}</p>
                             <p>County: {user.bio.county}</p>
                         </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Header from "../../components/header/Header";
-import { getConnections, getRequests, getSentRequests } from "../../services/connectionsService";
+import { getConnections, getRequests, getSentRequests, requestCancel, respondToRequest } from "../../services/connectionsService";
 import { fetchOtherUser, fetchOtherUserBio } from "../../services/userService";
 
 const ConnectionsPage = () => {
@@ -10,6 +10,7 @@ const ConnectionsPage = () => {
     const [users, setUsers] = useState([]);
     const [pendingUsers, setPendingUsers] = useState([]);
     const [sentUsers, setSentUsers] = useState([]);
+    const [infoMessages, setInfoMessages] = useState({});
 
     const fetchUsersWithBios = async (ids) => {
         const userPromises = ids.map(async (id) => {
@@ -19,6 +20,32 @@ const ConnectionsPage = () => {
         });
         return await Promise.all(userPromises);
     };
+
+    const connectionResponse = async (requesterId, accept) => {
+        try {
+            const response = await respondToRequest(requesterId, accept);
+            setInfoMessages(prev => ({
+                ...prev,
+                [requesterId]: response
+            }));
+        } catch (error) {
+            console.error("Failed to respond to request: ", error);
+            setRequestsError("Failed to respond to request");
+        }
+    }
+
+    const cancelRequest = async (receiverId) => {
+        try {
+            const response = await requestCancel(receiverId);
+            setInfoMessages(prev => ({
+                ...prev,
+                [receiverId]: response
+            }));
+        } catch (error) {
+            console.error("Failed to cancel request: ", error);
+            setSentRequestsError("Failed to cancel request");
+        }
+    }
 
     const UserCard = ({ user, actions }) => (
       <div className="user-card">
@@ -107,8 +134,8 @@ const ConnectionsPage = () => {
                     user={user}
                     actions={
                       <>
-                        <button onClick={() => setChatUser(user)}>Chat</button>
-                        <button>Disconnect</button>
+                        <button >Chat</button>
+                        <button >Disconnect</button>
                       </>
                     }
                   />
@@ -128,8 +155,8 @@ const ConnectionsPage = () => {
                     user={user}
                     actions={
                       <>
-                        <button>Accept</button>
-                        <button>Decline</button>
+                        <button onClick={() => connectionResponse(user.id, true)}>Accept</button>
+                        <button onClick={() => connectionResponse(user.id, false)}>Decline</button>
                       </>
                     }
                   />
@@ -147,7 +174,7 @@ const ConnectionsPage = () => {
                   <UserCard
                     key={user.id}
                     user={user}
-                    actions={<button>Cancel Request</button>}
+                    actions={<button onClick={() => cancelRequest(user.id)}>Cancel Request</button>}
                   />
                 ))
               ) : (
