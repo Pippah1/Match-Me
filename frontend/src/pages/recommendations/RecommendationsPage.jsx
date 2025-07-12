@@ -88,6 +88,7 @@ const RecommendationsPage = () => {
                     <div key={user.id}>
                         <div>
                             <h2>{user.account.username}</h2>
+                            
                             <p>Age: {user.bio.age}</p>
                             <p>Gender: {user.bio.gender.toLowerCase()}</p>
                             <p>Languages: {user.bio.languages.join(", ").toLowerCase()}</p>

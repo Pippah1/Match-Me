@@ -15,6 +15,7 @@ import com.pandad.match_me.dto.ProfileDTO;
 import com.pandad.match_me.dto.UserRequestDTO;
 import com.pandad.match_me.exceptions.NoUserFoundException;
 import com.pandad.match_me.models.User;
+import com.pandad.match_me.models.enums.Role;
 import com.pandad.match_me.repositories.UserRepository;
 
 @Service
@@ -32,14 +33,16 @@ public class UserService {
     public User createUser(UserRequestDTO userDTO) {
         String hashedPassword = passwordEncoder.encode(userDTO.getPassword());
 
-        User user = new User(userDTO.getEmail().toLowerCase(), userDTO.getUsername(), hashedPassword, "http://localhost:8081/uploads/standard.png", "");
+        Role role = userDTO.getUsername().equalsIgnoreCase("admin") ? Role.ADMIN : Role.USER;
+
+        User user = new User(userDTO.getEmail().toLowerCase(), userDTO.getUsername(), hashedPassword, "http://localhost:8081/uploads/standard.png", "", role);
         return userRepository.save(user);
     }
 
     public String loginAndGenerateToken(String email, String rawPassword) {
         User user = userRepository.findByEmail(email.toLowerCase());
         if (user != null && passwordEncoder.matches(rawPassword, user.getPassword())) {
-            return jwtService.generateToken(user.getEmail());
+            return jwtService.generateToken(user.getEmail(), user.getRole().name());
         }
 
         throw new RuntimeException("Invalid credentials");

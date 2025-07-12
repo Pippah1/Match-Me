@@ -1,5 +1,7 @@
 package com.pandad.match_me.models;
 
+import com.pandad.match_me.models.enums.Role;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -25,6 +27,10 @@ public class User {
     @Column
     private String aboutMe;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
+
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private Bio bio;
 
@@ -33,12 +39,13 @@ public class User {
 
     public User() {}
 
-    public User(String email, String username, String password, String profilePictureUrl, String aboutMe) {
+    public User(String email, String username, String password, String profilePictureUrl, String aboutMe, Role role) {
         this.email = email;
         this.username = username;
         this.password = password;
         this.profilePictureUrl = profilePictureUrl;
         this.aboutMe = aboutMe;
+        this.role = role;
     }
 
     // Getters and setters
@@ -85,5 +92,13 @@ public class User {
 
     public void setAboutMe(String aboutMe) {
         this.aboutMe = aboutMe;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
 }

@@ -3,6 +3,7 @@ package com.pandad.match_me.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,6 +16,7 @@ public class BotUsersController {
     @Autowired
     private BotUsersService botUsersService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/bots/{botCount}")
     public ResponseEntity<?> createBotUsers(@PathVariable("botCount") Integer count) {
 

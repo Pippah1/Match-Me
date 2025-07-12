@@ -23,6 +23,9 @@ function Header() {
           <Link to="/">Main page</Link>
           <Link to="/recommendations">Recommendations</Link>
           <Link to="/connections">Connections</Link>
+          {user?.username === "admin" && (
+            <Link to="/create-bots">Create Bots</Link>
+          )}
         </nav>
 
         <div className="nav-links">

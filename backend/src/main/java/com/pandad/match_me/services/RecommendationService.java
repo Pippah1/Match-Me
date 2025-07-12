@@ -7,7 +7,6 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.pandad.match_me.exceptions.NoCandidatesFoundException;
 import com.pandad.match_me.exceptions.NoPreferencesFoundException;
 import com.pandad.match_me.models.Bio;
 import com.pandad.match_me.models.Preferences;

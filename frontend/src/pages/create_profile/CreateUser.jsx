@@ -56,7 +56,7 @@ export const CreateUser = () => {
                 const formData = new FormData();
                 formData.append("file", selectedFile);
 
-                await api.post('/profile-picture', formData, {
+                await api.patch('/profile-picture', formData, {
                     headers: {"Content-Type": "multipart/form-data"},
                 });
             };

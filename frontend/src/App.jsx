@@ -8,6 +8,7 @@ import CreateUser from "./pages/create_profile/CreateUser";
 import CreatePreferences from './pages/create_profile/CreatePreferences';
 import RecommendationsPage from './pages/recommendations/RecommendationsPage';
 import ConnectionsPage from './pages/connections/ConnectionsPage';
+import CreateBotsPage from './pages/botPage/botPage';
 
 function PrivateRoute({ children }) {
   const { token } = useAuth();
@@ -18,7 +19,6 @@ function PrivateRoute({ children }) {
 
   return children;
 }
-  
 
 function App() {
 
@@ -56,6 +56,12 @@ function App() {
             <Route path="/complete-preferences" element={
               <PrivateRoute>
                 <CreatePreferences/>
+              </PrivateRoute>
+            } />
+
+            <Route path="/create-bots" element={
+              <PrivateRoute>
+                <CreateBotsPage/>
               </PrivateRoute>
             } />
 

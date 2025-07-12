@@ -39,7 +39,7 @@ export const CreatePreferences = () => {
           }
 
           await api.post('/preferences', data);
-          navigate("/me")
+          navigate("/")
         } catch (error) {
           console.error("Creating preferences failed: ", error);
           throw error;

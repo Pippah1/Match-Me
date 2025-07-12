@@ -3,6 +3,7 @@ package com.pandad.match_me.services;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
@@ -17,6 +18,7 @@ import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
 import com.pandad.match_me.models.enums.Interests;
 import com.pandad.match_me.models.enums.Languages;
+import com.pandad.match_me.models.enums.Role;
 import com.pandad.match_me.repositories.BioRepository;
 import com.pandad.match_me.repositories.UserRepository;
 
@@ -34,6 +36,19 @@ public class BotUsersService {
 
     private final Faker faker = new Faker();
 
+    List<String> aboutMeOptions = List.of(
+        "Passionate about technology and always eager to learn new things.",
+        "Coffee lover, avid reader, and software enthusiast.",
+        "Enjoys hiking, photography, and exploring new places.",
+        "Creative thinker who loves solving complex problems.",
+        "Lifelong learner with a knack for coding and design.",
+        "Music fanatic and amateur guitar player.",
+        "Foodie who enjoys experimenting with new recipes.",
+        "Always up for a challenge and excited about innovation.",
+        "Traveler at heart and lover of diverse cultures.",
+        "Dedicated professional committed to continuous growth."
+    );
+
     public boolean createBotUsers(Integer count) {
         try {
             for (int i = 0; i < count; i++) {
@@ -41,6 +56,12 @@ public class BotUsersService {
                 bot.setUsername(faker.name().firstName());
                 bot.setEmail(faker.internet().emailAddress());
                 bot.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+                Random random = new Random();
+                String aboutMe = aboutMeOptions.get(random.nextInt(aboutMeOptions.size()));
+                bot.setAboutMe(aboutMe);
+                String avatarUrl = "https://robohash.org/" + bot.getUsername() + ".png";
+                bot.setProfilePictureUrl(avatarUrl);
+                bot.setRole(Role.USER);
                 userRepository.save(bot);
 
                 Bio botBio = new Bio();
