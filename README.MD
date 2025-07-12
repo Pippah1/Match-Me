@@ -19,3 +19,8 @@
    ```sql
    CREATE EXTENSION postgis;
    ``` 
+
+### Making bot accounts
+Login with admin@gmail.com and password admin
+On header there will be an option to click on bot creation link
+specify desired bot accounts from 1 to 200 and create bots

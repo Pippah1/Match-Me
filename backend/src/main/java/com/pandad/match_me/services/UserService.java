@@ -65,12 +65,12 @@ public class UserService {
             throw new IllegalArgumentException("Only image files allowed");
         }
 
-        String filename = "http://localhost:8081/uploads/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
+        String filename = UUID.randomUUID() + "-" + file.getOriginalFilename();
         Path filepath = Paths.get("uploads", filename);
         Files.createDirectories(filepath.getParent());
         Files.write(filepath, file.getBytes());
 
-        String fileUrl = "/uploads/" + filename;
+        String fileUrl = "http://localhost:8081/uploads/" + filename;
         user.setProfilePictureUrl(fileUrl);
         userRepository.save(user);
 

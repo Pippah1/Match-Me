@@ -17,7 +17,7 @@ public class AdminSeederConfig {
             if (!userRepository.existsByRole(Role.ADMIN)) {
                 User admin = new User();
                 admin.setUsername("admin");
-                admin.setEmail("admin@example.com");
+                admin.setEmail("admin@gmail.com");
                 admin.setPassword(passwordEncoder.encode("admin"));
                 admin.setProfilePictureUrl("http://localhost:8081/uploads/standard.png");
                 admin.setAboutMe("I am the admin.");

@@ -88,7 +88,11 @@ const RecommendationsPage = () => {
                     <div key={user.id}>
                         <div>
                             <h2>{user.account.username}</h2>
-                            
+                            <img
+                              src={user.profilePic}
+                              alt={`${user.username}'s profile`}
+                              style={{ width: 60, height: 60, borderRadius: "50%", cursor: "pointer" }}
+                            />
                             <p>Age: {user.bio.age}</p>
                             <p>Gender: {user.bio.gender.toLowerCase()}</p>
                             <p>Languages: {user.bio.languages.join(", ").toLowerCase()}</p>
