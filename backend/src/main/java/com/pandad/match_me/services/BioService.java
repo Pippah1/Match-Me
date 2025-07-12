@@ -12,8 +12,6 @@ import com.pandad.match_me.models.User;
 import com.pandad.match_me.repositories.BioRepository;
 import com.pandad.match_me.repositories.UserRepository;
 
-//error handling done
-
 @Service
 public class BioService {
 

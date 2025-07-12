@@ -26,7 +26,7 @@ const RecommendationsPage = () => {
                     return {
                         id: id,
                         account: userRes,
-                        bio: bioRes,
+                        bio: bioRes.bio,
                         profile: profileRes
                     }               
                 });

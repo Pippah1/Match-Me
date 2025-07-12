@@ -17,7 +17,7 @@ const ConnectionsPage = () => {
             const userRes = await fetchOtherUser(id);
             const bioRes = await fetchOtherUserBio(id);
             const profileRes = await fetchOtherUserProfile(id);
-            return { id, account: userRes, bio: bioRes, profile: profileRes };
+            return { id, account: userRes, bio: bioRes.bio, profile: profileRes };
         });
         return await Promise.all(userPromises);
     };

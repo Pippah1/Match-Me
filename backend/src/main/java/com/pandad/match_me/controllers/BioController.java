@@ -1,5 +1,7 @@
 package com.pandad.match_me.controllers;
 
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -46,7 +48,7 @@ public class BioController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Bio not found");
         }
         
-        return ResponseEntity.ok(bio);
+        return ResponseEntity.ok(Map.of("bio", bio, "id", id));
     }
 
     @GetMapping("/me/bio")
@@ -54,7 +56,7 @@ public class BioController {
         Long userId = getAuthenticatedUserId(auth);
     
         BioResponseDTO bio = bioService.getBioByUserId(userId);
-        return ResponseEntity.ok(bio);
+        return ResponseEntity.ok(Map.of("bio", bio, "id", userId));
     }
 
     @PostMapping("/bio")

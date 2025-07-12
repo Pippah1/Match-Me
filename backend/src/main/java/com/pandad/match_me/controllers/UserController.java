@@ -164,6 +164,6 @@ public class UserController {
         User user = userRepo.findById(userId)
             .orElseThrow(() -> new RuntimeException("User not found"));
 
-        return ResponseEntity.ok(Map.of("username", user.getUsername(), "profilePic" , user.getProfilePictureUrl()));
+        return ResponseEntity.ok(Map.of("username", user.getUsername(), "profilePic" , user.getProfilePictureUrl(), "email", user.getEmail(), "id", user.getId()));
     }
 }

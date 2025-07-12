@@ -15,7 +15,7 @@ function Header() {
       try {
         const findBio = await fetchUserBio();
         const findProfile = await fetchUserProfile();
-        setBio(findBio);
+        setBio(findBio.bio);
         setProfile(findProfile);
       } catch (error) {
         console.error("Fetching bio failed: ", error);
