@@ -87,8 +87,35 @@ public class UserController {
     public ResponseEntity<?> getProfile(Authentication auth) {
         Long userId = getAuthenticatedUserId(auth);
 
-        String profile = userService.getAboutMeByUserId(userId);
-        return ResponseEntity.ok(profile);
+        Optional<User> targetUserOpt = userRepo.findById(userId);
+        if (targetUserOpt.isPresent()) {
+        User targetUser = targetUserOpt.get();
+            return ResponseEntity.ok(Map.of(
+                "aboutMe", targetUser.getAboutMe(),
+                "id" , targetUser.getId()
+            ));
+        }
+        return ResponseEntity.ok(Map.of());
+    }
+
+    @GetMapping("/users/{id}/profile")
+    public ResponseEntity<?> getAboutMe(@PathVariable("id") Long id, Authentication auth) {
+        Long userId = getAuthenticatedUserId(auth);
+
+        boolean access = accessService.canAccessProfile(userId, id);
+        if (access) {
+            Optional<User> targetUserOpt = userRepo.findById(id);
+            if (targetUserOpt.isPresent()) {
+            User targetUser = targetUserOpt.get();
+                return ResponseEntity.ok(Map.of(
+                    "aboutMe", targetUser.getAboutMe(),
+                    "id" , targetUser.getId()
+                ));
+            }
+            return ResponseEntity.ok(Map.of());
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+        }
     }
 
     @PatchMapping("/profile-picture")
@@ -120,7 +147,8 @@ public class UserController {
             User targetUser = targetUserOpt.get();
                 return ResponseEntity.ok(Map.of(
                     "username", targetUser.getUsername(),
-                    "profilePic", targetUser.getProfilePictureUrl()
+                    "profilePic", targetUser.getProfilePictureUrl(),
+                    "id" , targetUser.getId()
                 ));
             }
             return ResponseEntity.ok(Map.of());

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Header from "../../components/header/Header";
 import { useAuth } from "../../contexts/AuthContext";
-import { fetchOtherUser, fetchOtherUserBio, fetchRecommendations } from "../../services/userService";
+import { fetchOtherUser, fetchOtherUserBio, fetchOtherUserProfile, fetchRecommendations } from "../../services/userService";
 import { dismissRecommendation, sendRequest } from "../../services/connectionsService";
 
 const RecommendationsPage = () => {
@@ -20,13 +20,14 @@ const RecommendationsPage = () => {
 
                 const userPromises = ids.map(async (id) => {
                     const userRes = await fetchOtherUser(id);
-
                     const bioRes = await fetchOtherUserBio(id);
+                    const profileRes = await fetchOtherUserProfile(id);
 
                     return {
                         id: id,
                         account: userRes,
-                        bio: bioRes
+                        bio: bioRes,
+                        profile: profileRes
                     }               
                 });
 
@@ -89,15 +90,17 @@ const RecommendationsPage = () => {
                         <div>
                             <h2>{user.account.username}</h2>
                             <img
-                              src={user.profilePic}
-                              alt={`${user.username}'s profile`}
+                              src={user.account.profilePic}
+                              alt={`${user.account.username}'s profile`}
                               style={{ width: 60, height: 60, borderRadius: "50%", cursor: "pointer" }}
                             />
                             <p>Age: {user.bio.age}</p>
                             <p>Gender: {user.bio.gender.toLowerCase()}</p>
                             <p>Languages: {user.bio.languages.join(", ").toLowerCase()}</p>
                             <p>Interests: {user.bio.interests.join(", ").toLowerCase()}</p>
-                            <p>County: {user.bio.county}</p>
+                            <p>County: {user.bio.county.charAt(0).toUpperCase() + user.bio.county.slice(1).toLowerCase()}</p>
+
+                            <p>About me: {user.profile.aboutMe}</p>
                         </div>
 
                         <button onClick={() => connectionRequest(user.id)}>Connect</button>

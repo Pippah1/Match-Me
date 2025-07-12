@@ -1,11 +1,31 @@
 import './header.css'
-import { useState } from 'react';
+import { useState, useEffect} from 'react';
 import { Link } from "react-router";
 import { useAuth } from '../../contexts/AuthContext.jsx';
+import { fetchUserBio, fetchUserProfile } from '../../services/userService.js';
 
 function Header() {
   const { user, logout } = useAuth();
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [bio, setBio] = useState("");
+  const [profile, setProfile] = useState("");
+
+  useEffect(() => {
+    const findBioAndProfile = async () => {
+      try {
+        const findBio = await fetchUserBio();
+        const findProfile = await fetchUserProfile();
+        setBio(findBio);
+        setProfile(findProfile);
+      } catch (error) {
+        console.error("Fetching bio failed: ", error);
+      }
+    }
+
+    findBioAndProfile();
+  }, [])
+
+
 
   const handleProfileClick = () => {
     setShowProfileModal(true);
@@ -30,8 +50,8 @@ function Header() {
 
         <div className="nav-links">
           <img
-            src={user.profilePic}
-            alt={`${user.username}'s profile`}
+            src={user?.profilePic || "http://localhost:8081/uploads/standard.png"}
+            alt={`${user?.username || "default"}'s profile`}
             onClick={handleProfileClick}
             style={{ width: 40, height: 40, borderRadius: "50%", cursor: "pointer" }}
             title="View Profile"
@@ -46,9 +66,19 @@ function Header() {
             <h3>Profile Info</h3>
 
             <p>Username: {user?.username}</p>
+            <img
+              src={user?.profilePic}
+              alt={`${user?.username}'s profile`}
+              style={{ width: 60, height: 60, borderRadius: "50%", cursor: "pointer" }}
+            />
             
-            <p>Age: {user?.bio?.age}</p>
-            <p>Gender: {user?.bio?.gender}</p>
+            <p>Age: {bio?.age}</p>
+            <p>Gender: {bio?.gender}</p>           
+            <p>Languages: {bio?.languages.join(", ").toLowerCase()}</p>
+            <p>Interests: {bio?.interests.join(", ").toLowerCase()}</p>
+            <p>County: {bio?.county.charAt(0).toUpperCase() + bio?.county.slice(1).toLowerCase()}</p>
+
+            <p>About me: {profile.aboutMe}</p>
 
             <button onClick={() => {
               // implement edit functionality or navigate to profile edit page

@@ -11,7 +11,9 @@ const CreateBotsPage = () => {
     try {
       const response = await api.post(`/bots/${count}`);
       if (response.data = true) {
-        setMessage("Succesfully created " + count + " bots")
+        setMessage("Succesfully created " + count + " bots");
+      } else {
+        setMessage("Failed to create bot accounts");
       }
     } catch (error) {
       setMessage(error.response?.data || "Failed to create bots");

@@ -53,7 +53,7 @@ public class BotUsersService {
         try {
             for (int i = 0; i < count; i++) {
                 User bot = new User();
-                bot.setUsername(faker.name().firstName());
+                bot.setUsername(faker.name().firstName() + new Random().nextInt(900) + 100);
                 bot.setEmail(faker.internet().emailAddress());
                 bot.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
                 Random random = new Random();
