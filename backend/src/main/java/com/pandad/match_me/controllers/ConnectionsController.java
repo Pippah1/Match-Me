@@ -31,7 +31,7 @@ public class ConnectionsController {
         User authenticatedUser = (User) principal;
 
         if (auth == null || !auth.isAuthenticated() && !(principal instanceof User)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
         return authenticatedUser.getId();

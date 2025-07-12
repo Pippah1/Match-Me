@@ -29,7 +29,7 @@ public class BioController {
         User authenticatedUser = (User) principal;
 
         if (auth == null || !auth.isAuthenticated() && !(principal instanceof User)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
         return authenticatedUser.getId();
@@ -38,7 +38,7 @@ public class BioController {
     @GetMapping("/users/{id}/bio")
     public ResponseEntity<?> getBio(@PathVariable("id") Long id, Authentication auth) {
         if (auth == null || !auth.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("NOT_FOUND");
         }
 
         BioResponseDTO bio = bioService.getBioByUserId(id);

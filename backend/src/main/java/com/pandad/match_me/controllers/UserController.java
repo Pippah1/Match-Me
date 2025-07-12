@@ -44,7 +44,7 @@ public class UserController {
         User authenticatedUser = (User) principal;
 
         if (auth == null || !auth.isAuthenticated() && !(principal instanceof User)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
         return authenticatedUser.getId();
@@ -66,7 +66,7 @@ public class UserController {
 
             return ResponseEntity.ok(Map.of("token", token));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid credentials");
         }
     }
 

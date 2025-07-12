@@ -39,7 +39,7 @@ const RecommendationsPage = () => {
         } catch (error) {
             console.error("Fetching recommendations failed: " + error);
             if (error.response && error.response.data) {
-                setError("Failed to fetch recommendations: " + error.response.data);
+                setError("Failed to fetch recommendations: " + error.response.data + ". If preferences are incomplete then go to /complete-preferences.");
             } else {
                 setError("Failed to fetch recommendations: " + error.message);
             }

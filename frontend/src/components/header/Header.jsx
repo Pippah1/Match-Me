@@ -64,29 +64,44 @@ function Header() {
         <div className="modal-overlay" onClick={handleCloseModal}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <h3>Profile Info</h3>
-
-            <p>Username: {user?.username}</p>
+            
+            <p>Username: {user?.username || "N/A"}</p>
             <img
-              src={user?.profilePic}
-              alt={`${user?.username}'s profile`}
+              src={user?.profilePic || "/default-profile-pic.png"}
+              alt={`${user?.username || "User"}'s profile`}
               style={{ width: 60, height: 60, borderRadius: "50%", cursor: "pointer" }}
             />
+      
+            <p>Age: {bio?.age ?? "N/A"}</p>
+            <p>Gender: {bio?.gender || "N/A"}</p>
             
-            <p>Age: {bio?.age}</p>
-            <p>Gender: {bio?.gender}</p>           
-            <p>Languages: {bio?.languages.join(", ").toLowerCase()}</p>
-            <p>Interests: {bio?.interests.join(", ").toLowerCase()}</p>
-            <p>County: {bio?.county.charAt(0).toUpperCase() + bio?.county.slice(1).toLowerCase()}</p>
-
-            <p>About me: {profile.aboutMe}</p>
-
+            <p>
+              Languages: {Array.isArray(bio?.languages) && bio.languages.length > 0
+                ? bio.languages.join(", ").toLowerCase()
+                : "N/A"}
+            </p>
+              
+            <p>
+              Interests: {Array.isArray(bio?.interests) && bio.interests.length > 0
+                ? bio.interests.join(", ").toLowerCase()
+                : "N/A"}
+            </p>
+              
+            <p>
+              County: {bio?.county
+                ? bio.county.charAt(0).toUpperCase() + bio.county.slice(1).toLowerCase()
+                : "N/A"}
+            </p>
+              
+            <p>About me: {profile?.aboutMe || "N/A"}</p>
+              
             <button onClick={() => {
               // implement edit functionality or navigate to profile edit page
               console.log("Edit profile clicked");
             }}>
               Edit Profile
             </button>
-
+          
             <button onClick={handleCloseModal}>Close</button>
           </div>
         </div>

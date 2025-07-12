@@ -27,7 +27,7 @@ export const CreateUser = () => {
         if (!gender || !age || !languages || !interests || !county) {
             setError("Please fill out all fields.");
             return;
-        } //vaja rohkem error checkamis värki
+        }
 
         const data = {
             gender: gender.toUpperCase(),

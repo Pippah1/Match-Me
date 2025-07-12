@@ -16,7 +16,7 @@ const HomePage = () => {
                 setBio(response);
             } catch (error) {
                 console.error("Fetching bio failed: ", error);
-                setError("Failed to fetch bio");
+                setError("Failed to fetch bio, complete account on /complete-user");
             }
         }
 
