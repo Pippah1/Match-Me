@@ -1,5 +1,7 @@
 package com.pandad.match_me.services;
 
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -42,5 +44,33 @@ public class BioService {
         .orElseThrow(() -> new NoBioFoundException("Bio not found"));
 
         return new BioResponseDTO(bio.getGender(), bio.getAge(), bio.getLanguages(), bio.getInterests(), bio.getCounty());
+    }
+
+    public boolean updateBioForUser(Long userId, BioRequestDTO requestBio) {
+        Optional<Bio> bioOpt = bioRepo.findByUserId(userId);
+        if (bioOpt.isEmpty()) {
+            return false;
+        }
+    
+        Bio bio = bioOpt.get();
+    
+        if (requestBio.getAge() != null) {
+            bio.setAge(requestBio.getAge());
+        }
+        if (requestBio.getGender() != null) {
+            bio.setGender(requestBio.getGender());
+        }
+        if (requestBio.getLanguages() != null && !requestBio.getLanguages().isEmpty()) {
+            bio.setLanguages(requestBio.getLanguages());
+        }
+        if (requestBio.getInterests() != null && !requestBio.getInterests().isEmpty()) {
+            bio.setInterests(requestBio.getInterests());
+        }
+        if (requestBio.getCounty() != null) {
+            bio.setCounty(requestBio.getCounty());
+        }
+    
+        bioRepo.save(bio);
+        return true;
     }
 }

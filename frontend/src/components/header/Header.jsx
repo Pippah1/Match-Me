@@ -3,12 +3,57 @@ import { useState, useEffect} from 'react';
 import { Link } from "react-router";
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { fetchUserBio, fetchUserProfile } from '../../services/userService.js';
+import { interests as interestsOptions} from "../../variables/interests";
+import { languages as languagesOptions} from "../../variables/languages";
+import { county as countyOptions} from "../../variables/county";
+import Select from "react-select";
+import api from '../../services/api.js';
 
 function Header() {
   const { user, logout } = useAuth();
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
   const [bio, setBio] = useState("");
   const [profile, setProfile] = useState("");
+  const [error, setError] = useState("");
+
+  const [gender, setGender] = useState("");
+  const [age, setAge] = useState("");
+  const [languages, setLanguages] = useState([]);
+  const [interests, setInterests] = useState([]);
+  const [county, setCounty] = useState("");
+
+  const handleSubmitBio = async (e) => {
+    e.preventDefault();
+
+    const data = {};
+
+    if (gender) data.gender = gender.toUpperCase();
+    if (age) data.age = parseInt(age);
+    if (languages && languages.length > 0) {
+      data.languages = languages.map(language => language.value.toUpperCase());
+    }
+    if (interests && interests.length > 0) {
+      data.interests = interests.map(interest => interest.value.toUpperCase());
+    }
+    if (county) data.county = county.toUpperCase();
+
+    if (Object.keys(data).length === 0) {
+      setError("Please fill out at least one field.");
+      return;
+    }
+
+    try {
+      await api.patch('/bio', data);
+      setShowEditModal(false);
+      setError("");
+      const updatedBio = await fetchUserBio();
+      setBio(updatedBio.bio);
+    } catch (error) {
+      console.error("Updating bio failed: ", error);
+      setError("Failed to update profile");
+    }
+  };
 
   useEffect(() => {
     const findBioAndProfile = async () => {
@@ -25,7 +70,23 @@ function Header() {
     findBioAndProfile();
   }, [])
 
-
+  useEffect(() => {
+    if (showEditModal && bio) {
+      setGender(bio.gender?.toLowerCase() || "");
+      setAge(bio.age?.toString() || "");
+      setLanguages(
+        Array.isArray(bio.languages)
+          ? bio.languages.map(lang => ({ value: lang.toLowerCase(), label: lang.toLowerCase() }))
+          : []
+      );
+      setInterests(
+        Array.isArray(bio.interests)
+          ? bio.interests.map(int => ({ value: int.toLowerCase(), label: int.toLowerCase() }))
+          : []
+      );
+      setCounty(bio.county?.toLowerCase() || "");
+    }
+  }, [showEditModal, bio]);
 
   const handleProfileClick = () => {
     setShowProfileModal(true);
@@ -66,10 +127,11 @@ function Header() {
             <h3>Profile Info</h3>
             
             <p>Username: {user?.username || "N/A"}</p>
+            <p>Email: {user?.email}</p>
             <img
               src={user?.profilePic || "/default-profile-pic.png"}
               alt={`${user?.username || "User"}'s profile`}
-              style={{ width: 60, height: 60, borderRadius: "50%", cursor: "pointer" }}
+              style={{ width: 60, height: 60, borderRadius: "50%" }}
             />
       
             <p>Age: {bio?.age ?? "N/A"}</p>
@@ -95,15 +157,89 @@ function Header() {
               
             <p>About me: {profile?.aboutMe || "N/A"}</p>
               
-            <button onClick={() => {
-              // implement edit functionality or navigate to profile edit page
-              console.log("Edit profile clicked");
-            }}>
-              Edit Profile
+            <button onClick={() => {setShowEditModal(true); setShowProfileModal(false);}}>
+              Edit Bio
             </button>
           
             <button onClick={handleCloseModal}>Close</button>
           </div>
+
+          
+        </div>
+      )}
+
+      {showEditModal && (
+        <div className="modal-overlay" onClick={handleCloseModal}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h1>Edit bio</h1>
+
+            <form onSubmit={handleSubmitBio}>
+              <fieldset>
+                <legend>Select gender</legend>
+
+                <input
+                    type="radio"
+                    id="male"
+                    name="gender"
+                    value="male"
+                    checked={gender === "male"}
+                    onChange={(e) => setGender(e.target.value)}
+                />
+                <label htmlFor="male">Male</label>
+
+                <input
+                    type="radio"
+                    id="female"
+                    name="gender"
+                    value="female"
+                    checked={gender === "female"}
+                    onChange={(e) => setGender(e.target.value)}
+                />
+                <label htmlFor="female">Female</label>
+              </fieldset>
+
+              <label htmlFor="age">age</label><br />
+              <input type="number" id="age" value={age} onChange={e => {setAge(e.target.value)}} min={0} max={150}/> <br />
+
+              <label htmlFor="languages">Select languages</label><br />
+              <Select
+                id="languages"
+                options={languagesOptions}
+                isMulti
+                value={languages}
+                onChange={(selected) => setLanguages(selected)}
+              />
+
+              <label htmlFor="interests">Interests</label><br />
+              <Select
+                id="interests"
+                options={interestsOptions}
+                isMulti
+                value={interests}
+                onChange={(selected) => setInterests(selected)}
+              />
+
+              <label htmlFor="county">County</label><br />
+              <select
+                id="county"
+                value={county}
+                onChange={(e) => setCounty(e.target.value)}
+              >
+                
+              {countyOptions.map((countyOption, index) => (
+                <option key={index} value={countyOption}>
+                  {countyOption}
+                </option>
+              ))}
+              </select> <br />
+
+              <button type="submit">Update</button>
+            </form>
+
+            <button type="button" onClick={() => setShowEditModal(false)}>Cancel</button>
+            {error && <p style={{ color: "red" }}>{error}</p>}
+          </div>
+
         </div>
       )}
     </>
