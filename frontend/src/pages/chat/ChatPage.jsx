@@ -19,7 +19,9 @@ const ChatPage = () => {
     const [loading, setLoading] = useState(true);
     const [isTyping, setIsTyping] = useState(false);
     const [isSending, setIsSending] = useState(false);
+    const [isUserTyping, setIsUserTyping] = useState(false);
     const messagesEndRef = useRef(null);
+    const typingTimeoutRef = useRef(null);
     const { isOnline } = useUserStatus(userId);
     const { markMessagesAsRead } = useUnreadMessages();
 
@@ -30,6 +32,30 @@ const ChatPage = () => {
     useEffect(() => {
         scrollToBottom();
     }, [messages, isTyping]);
+
+    // Handle typing indicators (keep active until send)
+    const handleInputChange = (e) => {
+        setNewMessage(e.target.value);
+        // Send typing indicator on every keystroke
+        webSocketService.sendTypingIndicator(parseInt(userId), true);
+        // Clear previous timeout
+        if (typingTimeoutRef.current) {
+            clearTimeout(typingTimeoutRef.current);
+        }
+        // Schedule stop typing after inactivity
+        typingTimeoutRef.current = setTimeout(() => {
+            webSocketService.sendTypingIndicator(parseInt(userId), false);
+        }, 2000); // 2 seconds of inactivity
+    };
+
+    // Cleanup typing timeout on unmount
+    useEffect(() => {
+        return () => {
+            if (typingTimeoutRef.current) {
+                clearTimeout(typingTimeoutRef.current);
+            }
+        };
+    }, []);
 
     const simulateBotResponse = async () => {
 
@@ -175,28 +201,49 @@ const ChatPage = () => {
     useEffect(() => {
         if (!currentUser) return;
 
-        const unsubscribeMessages = webSocketService.subscribe('message', (message) => {
+        // Connect to WebSocket when component mounts
+        webSocketService.connect(currentUser.id);
 
+        const unsubscribeMessages = webSocketService.subscribe('message', (message) => {
+            console.log('Received real-time message:', message);
+            
             if (message.senderId === parseInt(userId)) {
-                setMessages(prev => [...prev, message]);
+                setMessages(prev => {
+                    // Check if message already exists to prevent duplicates
+                    const messageExists = prev.some(msg => 
+                        msg.senderId === message.senderId && 
+                        msg.content === message.content &&
+                        Math.abs(new Date(msg.timestamp) - new Date(message.timestamp)) < 1000
+                    );
+                    
+                    if (!messageExists) {
+                        return [...prev, message];
+                    }
+                    return prev;
+                });
 
                 markMessagesAsRead(userId);
             }
         });
 
         const unsubscribeTyping = webSocketService.subscribe('typing', (indicator) => {
-            if (indicator.senderId === parseInt(userId)) {
+            console.log('Received typing indicator:', indicator);
+            // Show bubble only when remote user is typing
+            if (indicator.senderId !== currentUser.id) {
+                console.log('Remote user typing:', indicator.typing);
                 setIsTyping(indicator.typing);
-
-                if (indicator.typing) {
-                    setTimeout(() => setIsTyping(false), 3000);
-                }
             }
+        });
+
+        const unsubscribeStatus = webSocketService.subscribe('status', (status) => {
+            console.log('Received status update:', status);
+            // Status updates are handled by the useUserStatus hook
         });
 
         return () => {
             unsubscribeMessages();
             unsubscribeTyping();
+            unsubscribeStatus();
         };
     }, [currentUser, userId, markMessagesAsRead]);
 
@@ -206,31 +253,40 @@ const ChatPage = () => {
 
         setIsSending(true);
 
-        try {
-            const message = {
-                senderId: currentUser.id,
-                receiverId: parseInt(userId),
-                content: newMessage.trim(),
-                timestamp: new Date().toISOString()
-            };
+        const messageContent = newMessage.trim();
+        const message = {
+            senderId: currentUser.id,
+            receiverId: parseInt(userId),
+            content: messageContent,
+            timestamp: new Date().toISOString()
+        };
 
+        try {
+            // Add message to local state immediately for instant feedback
             setMessages(prev => [...prev, message]);
             setNewMessage('');
 
-            webSocketService.sendMessage(parseInt(userId), message.content);
+            // Send via WebSocket for real-time delivery
+            webSocketService.sendMessage(parseInt(userId), messageContent);
 
+            // Save to database
             await api.post('/chat/save', message);
 
+            // Trigger bot response if applicable
             await simulateBotResponse();
 
         } catch (error) {
             console.error('Error sending message:', error);
 
+            // Remove message from local state if save failed
             setMessages(prev => prev.filter(msg => 
                 !(msg.senderId === currentUser.id && 
-                  msg.content === message.content && 
+                  msg.content === messageContent && 
                   msg.timestamp === message.timestamp)
             ));
+            
+            // Show error message
+            alert('Failed to send message. Please try again.');
         } finally {
             setIsSending(false);
         }
@@ -312,9 +368,10 @@ const ChatPage = () => {
                         <input
                             type="text"
                             value={newMessage}
-                            onChange={(e) => setNewMessage(e.target.value)}
+                            onChange={handleInputChange}
                             placeholder="Type a message..."
                             className="chat-input"
+                            disabled={isSending}
                         />
                         <button 
                             type="submit" 
