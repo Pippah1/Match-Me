@@ -74,7 +74,7 @@ cd backend
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
-3. You should see logs indicating the server started on port **8080**.
+3. You should see logs indicating the server started on port **8081**.
 
 Tip: You can also use the included script:
 ```powershell
@@ -84,7 +84,7 @@ Tip: You can also use the included script:
 ---
 
 ## 5. Run the Frontend
-1. Open a new PowerShell window and go to the frontend folder:
+1. Open a new Terminal window and go to the frontend folder:
 ```powershell
 cd frontend
 ```
