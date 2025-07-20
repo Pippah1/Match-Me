@@ -1,6 +1,6 @@
 # Match-Me Application
 
-Welcome to **Match-Me**, a simple chat application with user-to-user messaging and AI-powered bots! This guide will walk you through every step—from installing prerequisites to running the frontend and backend.
+Welcome to **Kood / Bumble**, a simple application with user-to-user messaging and AI-powered bots! This guide will walk you through every step—from installing prerequisites to running the frontend and backend.
 
 ---
 
