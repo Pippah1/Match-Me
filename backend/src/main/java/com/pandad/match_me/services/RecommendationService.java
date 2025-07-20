@@ -45,6 +45,7 @@ public class RecommendationService {
             userId,
             prefs.getLowestAge(),
             prefs.getHighestAge(),
+            prefs.getPreferredGender().name(),
             userLng,
             userLat,
             distanceInMeters
@@ -94,10 +95,6 @@ public class RecommendationService {
                         score += 10;
                     }
                 }
-            }
-
-            if (bio.getGender() == prefs.getPreferredGender()) {
-                score += 20;
             }
 
         return score;
