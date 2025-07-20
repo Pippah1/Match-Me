@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.pandad.match_me.dto.ConnectionResultDTO;
 import com.pandad.match_me.dto.RespondDTO;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.services.ConnectionsService;
@@ -41,8 +42,13 @@ public class ConnectionsController {
     public ResponseEntity<?> sendRequest(@PathVariable("id") Long receiverId, Authentication auth) {
         Long userId = getAuthenticatedUserId(auth);
         
-        boolean success = service.createConnection(userId, receiverId);
-        return ResponseEntity.ok(success ? "Request sent" : "Already requested");
+        ConnectionResultDTO result = service.createConnectionDetailed(userId, receiverId);
+        
+        if (result.isSuccess()) {
+            return ResponseEntity.ok(result);
+        } else {
+            return ResponseEntity.badRequest().body(result);
+        }
     }
 
     @PostMapping("/dismiss/{id}")

@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { loginRequest } from "../services/authService";
 import { fetchUser } from "../services/userService";
+import { webSocketService } from "../services/webSocketService";
+import api from "../services/api";
 
 const AuthContext = createContext();
 
@@ -14,6 +16,11 @@ export const AuthProvider = ({ children }) => {
                 try {
                     const res = await fetchUser();
                     setUser(res);
+                    
+                    // Connect to WebSocket when user is authenticated
+                    if (res && res.id) {
+                        webSocketService.connect(res.id);
+                    }
                 } catch (error) {
                     console.log(error);
                     logout();
@@ -42,10 +49,21 @@ export const AuthProvider = ({ children }) => {
     };
 
 
-    const logout = () => {
-        setToken(null);
-        setUser(null);
-        localStorage.removeItem("token");
+    const logout = async () => {
+        try {
+            // Call backend logout endpoint to set user offline
+            if (token) {
+                await api.post('/user/logout');
+            }
+        } catch (error) {
+            console.error('Error during logout:', error);
+        } finally {
+            // Disconnect from WebSocket
+            webSocketService.disconnect();
+            setToken(null);
+            setUser(null);
+            localStorage.removeItem("token");
+        }
     };
 
     return (

@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Header from "../../components/header/Header";
 import { disconnectConnection, getConnections, getRequests, getSentRequests, requestCancel, respondToRequest } from "../../services/connectionsService";
 import { fetchOtherUser, fetchOtherUserBio, fetchOtherUserProfile } from "../../services/userService";
+import { useUnreadMessages, useUserStatus } from '../../hooks/useUserStatus';
+import OnlineStatusIndicator from '../../components/OnlineStatusIndicator/OnlineStatusIndicator';
 
 const ConnectionsPage = () => {
+    const navigate = useNavigate();
     const [connectionsError, setConnectionsError] = useState("");
     const [requestsError, setRequestsError] = useState("");
     const [sentRequestsError, setSentRequestsError] = useState("");
+    const { markMessagesAsRead } = useUnreadMessages();
     const [users, setUsers] = useState([]);
     const [pendingUsers, setPendingUsers] = useState([]);
     const [sentUsers, setSentUsers] = useState([]);
@@ -120,37 +125,41 @@ const ConnectionsPage = () => {
         }
     }
 
-    const UserCard = ({ user, actions, infoMessage, type }) => (
-        <div className="card fade-in" style={{ overflow: 'hidden' }}>
-            <div style={{ 
-                background: `linear-gradient(135deg, var(--secondary-black), var(--tertiary-black))`,
-                padding: '1.5rem',
-                textAlign: 'center',
-                borderBottom: '1px solid var(--tertiary-black)'
-            }}>
-                <div className="avatar avatar-lg" style={{ margin: '0 auto 1rem' }}>
-                    {user.account.profilePic ? (
-                        <img
-                            src={user.account.profilePic}
-                            alt={`${user.account.username}'s profile`}
-                            style={{ 
-                                width: '100%', 
-                                height: '100%', 
-                                objectFit: 'cover',
-                                borderRadius: '50%'
-                            }}
-                        />
-                    ) : (
-                        user.account.username?.charAt(0).toUpperCase() || 'U'
-                    )}
+    const UserCard = ({ user, actions, infoMessage, type }) => {
+        const { isOnline } = useUserStatus(user.account.id);
+        
+        return (
+            <div className="card fade-in" style={{ overflow: 'hidden' }}>
+                <div style={{ 
+                    background: `linear-gradient(135deg, var(--secondary-black), var(--tertiary-black))`,
+                    padding: '1.5rem',
+                    textAlign: 'center',
+                    borderBottom: '1px solid var(--tertiary-black)'
+                }}>
+                    <div className="avatar avatar-lg" style={{ margin: '0 auto 1rem', position: 'relative' }}>
+                        {user.account.profilePic ? (
+                            <img
+                                src={user.account.profilePic}
+                                alt={`${user.account.username}'s profile`}
+                                style={{ 
+                                    width: '100%', 
+                                    height: '100%', 
+                                    objectFit: 'cover',
+                                    borderRadius: '50%'
+                                }}
+                            />
+                        ) : (
+                            user.account.username?.charAt(0).toUpperCase() || 'U'
+                        )}
+                        <OnlineStatusIndicator isOnline={isOnline} size="large" />
+                    </div>
+                    <h3 style={{ margin: '0 0 0.5rem', color: 'var(--primary-yellow)' }}>
+                        {user.account.username}
+                    </h3>
+                    <p className="text-gray" style={{ margin: 0 }}>
+                        {user.bio?.age ? `${user.bio.age} years old` : "Age not specified"}
+                    </p>
                 </div>
-                <h3 style={{ margin: '0 0 0.5rem', color: 'var(--primary-yellow)' }}>
-                    {user.account.username}
-                </h3>
-                <p className="text-gray" style={{ margin: 0 }}>
-                    {user.bio?.age ? `${user.bio.age} years old` : "Age not specified"}
-                </p>
-            </div>
 
             <div style={{ padding: '1.5rem' }}>
                 <div className="flex flex-col gap-3">
@@ -232,7 +241,8 @@ const ConnectionsPage = () => {
                 </div>
             </div>
         </div>
-    );
+        );
+    };
 
     const findConnections = async () => {
         try {
@@ -362,7 +372,14 @@ const ConnectionsPage = () => {
                                             type="connection"
                                             actions={
                                                 <>
-                                                    <button className="btn-icon flex-1" disabled>
+                                                    <button 
+                                                        className="btn-icon flex-1"
+                                                        onClick={() => {
+                                                            markMessagesAsRead(user.id);
+                                                            navigate(`/chat/${user.id}`);
+                                                        }}
+                                                        disabled={infoMessages[user.id]}
+                                                    >
                                                         💬 Chat
                                                     </button>
                                                     <button 

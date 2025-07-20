@@ -1,11 +1,12 @@
 import './header.css'
 import { useState, useEffect} from 'react';
-import { Link, useLocation } from "react-router";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { fetchUserBio, fetchUserProfile } from '../../services/userService.js';
 import { interests as interestsOptions} from "../../variables/interests";
 import { languages as languagesOptions} from "../../variables/languages";
 import { county as countyOptions} from "../../variables/county";
+import { useUnreadMessages } from '../../hooks/useUserStatus.js';
 import Select from "react-select";
 import api from '../../services/api.js';
 
@@ -18,6 +19,7 @@ function Header() {
   const [bio, setBio] = useState("");
   const [profile, setProfile] = useState("");
   const [error, setError] = useState("");
+  const { totalUnread } = useUnreadMessages();
 
   const [gender, setGender] = useState("");
   const [age, setAge] = useState("");
@@ -207,6 +209,9 @@ function Header() {
             onClick={() => setMobileMenuOpen(false)}
           >
             Connections
+            {totalUnread > 0 && (
+              <span className="notification-badge">{totalUnread}</span>
+            )}
           </Link>
           <Link 
             to="/create-bots" 

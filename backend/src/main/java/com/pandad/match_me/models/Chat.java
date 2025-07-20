@@ -24,6 +24,8 @@ public class Chat {
 
     private LocalDateTime timestamp;
 
+    private boolean isRead = false;
+
     public Chat() {}
 
     public Chat(Long senderId, Long receiverId, String content) {
@@ -71,5 +73,13 @@ public class Chat {
 
     public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public boolean isRead() {
+        return isRead;
+    }
+
+    public void setRead(boolean read) {
+        isRead = read;
     }
 }

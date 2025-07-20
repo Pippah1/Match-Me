@@ -3,6 +3,8 @@ import Header from "../../components/header/Header";
 import { useAuth } from "../../contexts/AuthContext";
 import { fetchOtherUser, fetchOtherUserBio, fetchOtherUserProfile, fetchRecommendations } from "../../services/userService";
 import { dismissRecommendation, sendRequest } from "../../services/connectionsService";
+import { useUserStatus } from '../../hooks/useUserStatus';
+import OnlineStatusIndicator from '../../components/OnlineStatusIndicator/OnlineStatusIndicator';
 
 const RecommendationsPage = () => {
     const [error, setError] = useState("");

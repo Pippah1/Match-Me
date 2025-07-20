@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Embedded Ollama ###
+backend/ollama/
+backend/data/

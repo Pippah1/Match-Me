@@ -3,6 +3,7 @@ package com.pandad.match_me.models;
 import com.pandad.match_me.models.enums.Role;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
@@ -36,6 +37,12 @@ public class User {
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private Preferences preferences;
+
+    @Column(nullable = true)
+    private Boolean isOnline = false;
+
+    @Column(nullable = true)
+    private LocalDateTime lastSeen;
 
     public User() {}
 
@@ -100,5 +107,24 @@ public class User {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public boolean isOnline() {
+        return isOnline != null ? isOnline : false;
+    }
+
+    public void setOnline(boolean online) {
+        isOnline = online;
+        if (!online) {
+            this.lastSeen = LocalDateTime.now();
+        }
+    }
+
+    public LocalDateTime getLastSeen() {
+        return lastSeen;
+    }
+
+    public void setLastSeen(LocalDateTime lastSeen) {
+        this.lastSeen = lastSeen;
     }
 }

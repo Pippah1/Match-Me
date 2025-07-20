@@ -39,13 +39,34 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    @Autowired
+    private UserStatusService userStatusService;
+
     public String loginAndGenerateToken(String email, String rawPassword) {
         User user = userRepository.findByEmail(email.toLowerCase());
         if (user != null && passwordEncoder.matches(rawPassword, user.getPassword())) {
+            try {
+                // Set user as online when they successfully log in
+                userStatusService.setUserOnline(user.getId());
+            } catch (Exception e) {
+                System.err.println("Warning: Failed to set user online status during login: " + e.getMessage());
+                // Continue with login even if status update fails
+            }
+            
             return jwtService.generateToken(user.getEmail(), user.getRole().name());
         }
 
         throw new RuntimeException("Invalid credentials");
+    }
+
+    public void logout(Long userId) {
+        try {
+            // Set user as offline when they log out
+            userStatusService.setUserOffline(userId);
+        } catch (Exception e) {
+            System.err.println("Warning: Failed to set user offline status during logout: " + e.getMessage());
+            // Continue with logout even if status update fails
+        }
     }
 
     public User getUserByEmail(String email) {
@@ -61,7 +82,8 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        if (!file.getContentType().startsWith("image/")) {
+        String contentType = file.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
             throw new IllegalArgumentException("Only image files allowed");
         }
 
