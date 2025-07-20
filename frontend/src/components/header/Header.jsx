@@ -279,38 +279,33 @@ function Header() {
                 </div>
                 
                 <div className="info-item">
-                  <span className="info-label">User ID:</span>
-                  <span className="info-value">{user.userId}</span>
-                </div>
-                
-                <div className="info-item">
                   <span className="info-label">Gender:</span>
                   <span className="info-value">
-                    {bio?.gender 
-                      ? bio.gender.charAt(0).toUpperCase() + bio.gender.slice(1).toLowerCase()
+                    {bio?.bio.gender 
+                      ? bio.bio.gender.charAt(0).toUpperCase() + bio.bio.gender.slice(1).toLowerCase()
                       : "Not specified"}
                   </span>
                 </div>
                 
                 <div className="info-item">
                   <span className="info-label">Age:</span>
-                  <span className="info-value">{bio?.age || "Not specified"}</span>
+                  <span className="info-value">{bio?.bio.age || "Not specified"}</span>
                 </div>
                 
                 <div className="info-item">
                   <span className="info-label">County:</span>
                   <span className="info-value">
-                    {bio?.county
-                      ? bio.county.charAt(0).toUpperCase() + bio.county.slice(1).toLowerCase()
+                    {bio?.bio.county
+                      ? bio.bio.county.charAt(0).toUpperCase() + bio.bio.county.slice(1).toLowerCase()
                       : "Not specified"}
                   </span>
                 </div>
                 
-                {bio?.languages && bio.languages.length > 0 && (
+                {bio?.bio.languages && bio.bio.languages.length > 0 && (
                   <div className="info-item">
                     <span className="info-label">Languages:</span>
                     <div className="tags-container">
-                      {bio.languages.map((language, index) => (
+                      {bio.bio.languages.map((language, index) => (
                         <span key={index} className="tag">
                           {language.charAt(0).toUpperCase() + language.slice(1).toLowerCase()}
                         </span>
@@ -319,11 +314,11 @@ function Header() {
                   </div>
                 )}
                 
-                {bio?.interests && bio.interests.length > 0 && (
+                {bio?.bio.interests && bio.bio.interests.length > 0 && (
                   <div className="info-item">
                     <span className="info-label">Interests:</span>
                     <div className="tags-container">
-                      {bio.interests.map((interest, index) => (
+                      {bio.bio.interests.map((interest, index) => (
                         <span key={index} className="tag">
                           {interest.charAt(0).toUpperCase() + interest.slice(1).toLowerCase()}
                         </span>
