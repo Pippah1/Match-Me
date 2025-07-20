@@ -128,7 +128,7 @@ setup_ollama.bat
 ## 8. Testing Endpoints (Postman or Curl)
 - **Get Chat History**:
 ```powershell
-curl -H "Authorization: Bearer <TOKEN>" http://localhost:8080/chat/{otherUserId}
+curl -H "Authorization: Bearer <TOKEN>" http://localhost:8081/chat/{otherUserId}
 ```
 - **Send Message**:
 ```powershell
