@@ -16,16 +16,13 @@ public class ProfileAccessService {
             return true;
         }
 
-        // Check if target user is in recommendations
         boolean isRecommended = recommendationService
                 .findMatchesForUser(requestingUserId)
                 .contains(targetUserId);
 
-        // Check if there is a pending connection request
         boolean hasRequest = connectionService
                 .hasConnectionRequestBetween(requestingUserId, targetUserId);
 
-        // Check if they are connected friends
         boolean isConnected = connectionService
                 .areConnected(requestingUserId, targetUserId);
 

@@ -43,7 +43,6 @@ export const respondToRequest = async (requesterId, accept) => {
     }
 }
 
-
 export const getRequests = async () => { //Nothing needed cause receiver id is the user id
     try {
         const response = await api.get('/connections/requests');

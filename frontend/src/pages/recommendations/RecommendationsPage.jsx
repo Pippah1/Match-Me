@@ -3,6 +3,8 @@ import Header from "../../components/header/Header";
 import { useAuth } from "../../contexts/AuthContext";
 import { fetchOtherUser, fetchOtherUserBio, fetchOtherUserProfile, fetchRecommendations } from "../../services/userService";
 import { dismissRecommendation, sendRequest } from "../../services/connectionsService";
+import { useUserStatus } from '../../hooks/useUserStatus';
+import OnlineStatusIndicator from '../../components/OnlineStatusIndicator/OnlineStatusIndicator';
 
 const RecommendationsPage = () => {
     const [error, setError] = useState("");
@@ -55,8 +57,7 @@ const RecommendationsPage = () => {
                 ...prev,
                 [receiverId]: `Connection request sent to ${username}! 🎉`
             }));
-            
-            // Remove the user from the list after connecting
+
             setTimeout(() => {
                 setUsers(prev => prev.filter(user => user.id !== receiverId));
                 setInfoMessages(prev => {
@@ -65,7 +66,7 @@ const RecommendationsPage = () => {
                     return newMessages;
                 });
             }, 2000);
-            
+
         } catch (error) {
             console.error("Sending connection request failed: " + error);
             if (error.response && error.response.data) {
@@ -89,8 +90,7 @@ const RecommendationsPage = () => {
                 ...prev,
                 [receiverId]: `${username} dismissed. Finding new matches...`
             }));
-            
-            // Remove the user from the list after dismissing
+
             setTimeout(() => {
                 setUsers(prev => prev.filter(user => user.id !== receiverId));
                 setInfoMessages(prev => {
@@ -99,7 +99,7 @@ const RecommendationsPage = () => {
                     return newMessages;
                 });
             }, 1500);
-            
+
         } catch (error) {
             console.error("Dismissing recommendation failed: ", error);
             if (error.response && error.response.data) {
@@ -137,7 +137,7 @@ const RecommendationsPage = () => {
     return (
         <div className="app-container">
             <Header />
-            
+
             <main className="main-content">
                 <div className="page-container">
                     <div className="card-header">

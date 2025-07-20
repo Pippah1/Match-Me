@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Header from "../../components/header/Header";
 import { disconnectConnection, getConnections, getRequests, getSentRequests, requestCancel, respondToRequest } from "../../services/connectionsService";
 import { fetchOtherUser, fetchOtherUserBio, fetchOtherUserProfile } from "../../services/userService";
+import { useUnreadMessages, useUserStatus } from '../../hooks/useUserStatus';
+import OnlineStatusIndicator from '../../components/OnlineStatusIndicator/OnlineStatusIndicator';
 
 const ConnectionsPage = () => {
+    const navigate = useNavigate();
     const [connectionsError, setConnectionsError] = useState("");
     const [requestsError, setRequestsError] = useState("");
     const [sentRequestsError, setSentRequestsError] = useState("");
+    const { markMessagesAsRead } = useUnreadMessages();
     const [users, setUsers] = useState([]);
     const [pendingUsers, setPendingUsers] = useState([]);
     const [sentUsers, setSentUsers] = useState([]);
@@ -38,8 +43,7 @@ const ConnectionsPage = () => {
                 ...prev,
                 [id]: `Disconnected from ${username}`
             }));
-            
-            // Remove user from connections list
+
             setTimeout(() => {
                 setUsers(prev => prev.filter(user => user.id !== id));
                 setInfoMessages(prev => {
@@ -48,7 +52,7 @@ const ConnectionsPage = () => {
                     return newMessages;
                 });
             }, 2000);
-            
+
         } catch (error) {
             console.error("Failed to disconnect: ", error);
             setInfoMessages(prev => ({
@@ -64,17 +68,16 @@ const ConnectionsPage = () => {
             const message = accept 
                 ? `✅ Connected with ${username}!` 
                 : `❌ Request from ${username} declined`;
-            
+
             setInfoMessages(prev => ({
                 ...prev,
                 [requesterId]: message
             }));
-            
-            // Remove from pending and optionally add to connections
+
             setTimeout(() => {
                 setPendingUsers(prev => prev.filter(user => user.id !== requesterId));
                 if (accept) {
-                    // Refresh connections to include new connection
+
                     findConnections();
                 }
                 setInfoMessages(prev => {
@@ -83,7 +86,7 @@ const ConnectionsPage = () => {
                     return newMessages;
                 });
             }, 2000);
-            
+
         } catch (error) {
             console.error("Failed to respond to request: ", error);
             setInfoMessages(prev => ({
@@ -100,8 +103,7 @@ const ConnectionsPage = () => {
                 ...prev,
                 [receiverId]: `Request to ${username} cancelled`
             }));
-            
-            // Remove from sent requests
+
             setTimeout(() => {
                 setSentUsers(prev => prev.filter(user => user.id !== receiverId));
                 setInfoMessages(prev => {
@@ -110,7 +112,7 @@ const ConnectionsPage = () => {
                     return newMessages;
                 });
             }, 2000);
-            
+
         } catch (error) {
             console.error("Failed to cancel request: ", error);
             setInfoMessages(prev => ({
@@ -120,37 +122,41 @@ const ConnectionsPage = () => {
         }
     }
 
-    const UserCard = ({ user, actions, infoMessage, type }) => (
-        <div className="card fade-in" style={{ overflow: 'hidden' }}>
-            <div style={{ 
-                background: `linear-gradient(135deg, var(--secondary-black), var(--tertiary-black))`,
-                padding: '1.5rem',
-                textAlign: 'center',
-                borderBottom: '1px solid var(--tertiary-black)'
-            }}>
-                <div className="avatar avatar-lg" style={{ margin: '0 auto 1rem' }}>
-                    {user.account.profilePic ? (
-                        <img
-                            src={user.account.profilePic}
-                            alt={`${user.account.username}'s profile`}
-                            style={{ 
-                                width: '100%', 
-                                height: '100%', 
-                                objectFit: 'cover',
-                                borderRadius: '50%'
-                            }}
-                        />
-                    ) : (
-                        user.account.username?.charAt(0).toUpperCase() || 'U'
-                    )}
+    const UserCard = ({ user, actions, infoMessage, type }) => {
+        const { isOnline } = useUserStatus(user.account.id);
+
+        return (
+            <div className="card fade-in" style={{ overflow: 'hidden' }}>
+                <div style={{ 
+                    background: `linear-gradient(135deg, var(--secondary-black), var(--tertiary-black))`,
+                    padding: '1.5rem',
+                    textAlign: 'center',
+                    borderBottom: '1px solid var(--tertiary-black)'
+                }}>
+                    <div className="avatar avatar-lg" style={{ margin: '0 auto 1rem', position: 'relative' }}>
+                        {user.account.profilePic ? (
+                            <img
+                                src={user.account.profilePic}
+                                alt={`${user.account.username}'s profile`}
+                                style={{ 
+                                    width: '100%', 
+                                    height: '100%', 
+                                    objectFit: 'cover',
+                                    borderRadius: '50%'
+                                }}
+                            />
+                        ) : (
+                            user.account.username?.charAt(0).toUpperCase() || 'U'
+                        )}
+                        <OnlineStatusIndicator isOnline={isOnline} size="large" />
+                    </div>
+                    <h3 style={{ margin: '0 0 0.5rem', color: 'var(--primary-yellow)' }}>
+                        {user.account.username}
+                    </h3>
+                    <p className="text-gray" style={{ margin: 0 }}>
+                        {user.bio?.age ? `${user.bio.age} years old` : "Age not specified"}
+                    </p>
                 </div>
-                <h3 style={{ margin: '0 0 0.5rem', color: 'var(--primary-yellow)' }}>
-                    {user.account.username}
-                </h3>
-                <p className="text-gray" style={{ margin: 0 }}>
-                    {user.bio?.age ? `${user.bio.age} years old` : "Age not specified"}
-                </p>
-            </div>
 
             <div style={{ padding: '1.5rem' }}>
                 <div className="flex flex-col gap-3">
@@ -232,7 +238,8 @@ const ConnectionsPage = () => {
                 </div>
             </div>
         </div>
-    );
+        );
+    };
 
     const findConnections = async () => {
         try {
@@ -294,7 +301,7 @@ const ConnectionsPage = () => {
     return (
         <div className="app-container">
             <Header />
-            
+
             <main className="main-content">
                 <div className="page-container">
                     <div className="card-header">
@@ -302,7 +309,6 @@ const ConnectionsPage = () => {
                         <p className="text-gray">Manage your connections and requests</p>
                     </div>
 
-                    {/* Tab Navigation */}
                     <div style={{ 
                         display: 'flex', 
                         gap: '1rem', 
@@ -341,13 +347,12 @@ const ConnectionsPage = () => {
                         ))}
                     </div>
 
-                    {/* Connections Tab */}
                     {activeTab === "connections" && (
                         <section className="fade-in">
                             {connectionsError && (
                                 <div className="error-message mb-4">{connectionsError}</div>
                             )}
-                            
+
                             {loading.connections ? (
                                 <div className="loading">
                                     <div className="spinner"></div>
@@ -362,7 +367,14 @@ const ConnectionsPage = () => {
                                             type="connection"
                                             actions={
                                                 <>
-                                                    <button className="btn-icon flex-1" disabled>
+                                                    <button 
+                                                        className="btn-icon flex-1"
+                                                        onClick={() => {
+                                                            markMessagesAsRead(user.id);
+                                                            navigate(`/chat/${user.id}`);
+                                                        }}
+                                                        disabled={infoMessages[user.id]}
+                                                    >
                                                         💬 Chat
                                                     </button>
                                                     <button 
@@ -400,13 +412,12 @@ const ConnectionsPage = () => {
                         </section>
                     )}
 
-                    {/* Pending Requests Tab */}
                     {activeTab === "requests" && (
                         <section className="fade-in">
                             {requestsError && (
                                 <div className="error-message mb-4">{requestsError}</div>
                             )}
-                            
+
                             {loading.requests ? (
                                 <div className="loading">
                                     <div className="spinner"></div>
@@ -458,13 +469,12 @@ const ConnectionsPage = () => {
                         </section>
                     )}
 
-                    {/* Sent Requests Tab */}
                     {activeTab === "sent" && (
                         <section className="fade-in">
                             {sentRequestsError && (
                                 <div className="error-message mb-4">{sentRequestsError}</div>
                             )}
-                            
+
                             {loading.sent ? (
                                 <div className="loading">
                                     <div className="spinner"></div>

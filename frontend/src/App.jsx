@@ -1,5 +1,5 @@
 import './styles/App.css'
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import LoginPage from "./pages/login/LoginPage";
 import RegisterPage from "./pages/register/RegisterPage";
@@ -9,6 +9,7 @@ import CreatePreferences from './pages/create_profile/CreatePreferences';
 import RecommendationsPage from './pages/recommendations/RecommendationsPage';
 import ConnectionsPage from './pages/connections/ConnectionsPage';
 import CreateBotsPage from './pages/botPage/botPage';
+import ChatPage from './pages/chat/ChatPage';
 
 function PrivateRoute({ children }) {
   const { token } = useAuth();
@@ -46,7 +47,7 @@ function App() {
                   <ConnectionsPage />
               </PrivateRoute>           
             } />
-            
+
             <Route path="/complete-user" element={
               <PrivateRoute>
                 <CreateUser/>
@@ -62,6 +63,12 @@ function App() {
             <Route path="/create-bots" element={
               <PrivateRoute>
                 <CreateBotsPage/>
+              </PrivateRoute>
+            } />
+
+            <Route path="/chat/:userId" element={
+              <PrivateRoute>
+                <ChatPage/>
               </PrivateRoute>
             } />
 

@@ -24,8 +24,18 @@ public class BotUsersController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Minimum amount of created bots at one time is 1 and maximum is 200");
         }
 
-        boolean savedUsers = botUsersService.createBotUsers(count);
+        try {
+            boolean savedUsers = botUsersService.createBotUsers(count);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedUsers);
+            if (savedUsers) {
+                return ResponseEntity.status(HttpStatus.CREATED).body(savedUsers);
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to create bot users");
+            }
+        } catch (Exception e) {
+            System.err.println("Error creating bot users: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error: " + e.getMessage());
+        }
     }
 }

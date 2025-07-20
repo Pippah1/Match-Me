@@ -39,7 +39,7 @@ const HomePage = () => {
             </div>
         );
     }
-    
+
     return (
         <div className="app-container">
             <Header />
@@ -50,7 +50,7 @@ const HomePage = () => {
                         <div className="card-header">
                             <h1 className="card-title">Welcome back, {user.username}! 🎉</h1>
                         </div>
-                        
+
                         <div className="card-body">
                             {loading ? (
                                 <div className="loading">

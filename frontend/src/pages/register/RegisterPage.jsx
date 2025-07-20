@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router-dom";
 import { createAccount } from "../../services/authService";
 
 const RegisterPage = () => {
@@ -21,35 +21,35 @@ const RegisterPage = () => {
             setError("All fields are required.");
             return false;
         }
-        
+
         if (password !== confirmPassword) {
             setError("Passwords do not match.");
             return false;
         }
-        
+
         if (password.length < 6) {
             setError("Password must be at least 6 characters long.");
             return false;
         }
-        
+
         if (username.length < 3) {
             setError("Username must be at least 3 characters long.");
             return false;
         }
-        
+
         return true;
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
-        
+
         if (!validateForm()) {
             return;
         }
-        
+
         setLoading(true);
-        
+
         try {
             await createAccount(email, username, password);
             setSuccess(true);

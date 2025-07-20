@@ -70,6 +70,17 @@ public class UserController {
         }
     }
 
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(Authentication auth) {
+        try {
+            Long userId = getAuthenticatedUserId(auth);
+            userService.logout(userId);
+            return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Error during logout");
+        }
+    }
+
     @PostMapping("/profile")
     public ResponseEntity<?> setProfile(@RequestBody @Valid ProfileDTO profileDTO, Authentication auth) {
         Long userId = getAuthenticatedUserId(auth);
@@ -120,7 +131,7 @@ public class UserController {
 
     @PatchMapping("/profile-picture")
     public ResponseEntity<?> setProfilePicture(@RequestParam MultipartFile file, Authentication auth) {
-        
+
         Long userId = getAuthenticatedUserId(auth);
 
         try {
@@ -140,20 +151,28 @@ public class UserController {
     public ResponseEntity<?> getProfile(@PathVariable("id") Long id, Authentication auth) {
         Long userId = getAuthenticatedUserId(auth);
 
+        System.out.println("User " + userId + " trying to access profile of user " + id);
+
         boolean access = accessService.canAccessProfile(userId, id);
+        System.out.println("Access granted: " + access);
+
         if (access) {
             Optional<User> targetUserOpt = userRepo.findById(id);
             if (targetUserOpt.isPresent()) {
             User targetUser = targetUserOpt.get();
+                System.out.println("Returning profile data for user " + id);
                 return ResponseEntity.ok(Map.of(
                     "username", targetUser.getUsername(),
                     "profilePic", targetUser.getProfilePictureUrl(),
                     "id" , targetUser.getId()
                 ));
+            } else {
+                System.out.println("Target user " + id + " not found in database");
             }
             return ResponseEntity.ok(Map.of());
         } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+            System.out.println("Access denied for user " + userId + " to profile " + id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found or access denied");
         }
     }
 

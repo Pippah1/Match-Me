@@ -15,7 +15,7 @@ public class Chat {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    
+
     private Long senderId;
 
     private Long receiverId;
@@ -23,6 +23,8 @@ public class Chat {
     private String content;
 
     private LocalDateTime timestamp;
+
+    private boolean isRead = false;
 
     public Chat() {}
 
@@ -71,5 +73,13 @@ public class Chat {
 
     public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public boolean isRead() {
+        return isRead;
+    }
+
+    public void setRead(boolean read) {
+        isRead = read;
     }
 }

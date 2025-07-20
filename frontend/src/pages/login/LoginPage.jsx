@@ -1,6 +1,6 @@
 import { useAuth } from "../../contexts/AuthContext";
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router-dom";
 
 const LoginPage = () => {
     const [email, setEmail] = useState("")
@@ -16,7 +16,7 @@ const LoginPage = () => {
         e.preventDefault();
         setLoading(true);
         setError("");
-        
+
         try {
             await login(email, password);
         } catch (err) {

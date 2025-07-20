@@ -23,7 +23,7 @@ import jakarta.validation.Valid;
 
 @RestController
 public class BioController {
-    
+
     @Autowired
     private BioService bioService;
 
@@ -48,14 +48,14 @@ public class BioController {
         if (bio == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Bio not found");
         }
-        
+
         return ResponseEntity.ok(Map.of("bio", bio, "id", id));
     }
 
     @GetMapping("/me/bio")
     public ResponseEntity<?> getOwnBio(Authentication auth) {
         Long userId = getAuthenticatedUserId(auth);
-    
+
         BioResponseDTO bio = bioService.getBioByUserId(userId);
         return ResponseEntity.ok(Map.of("bio", bio, "id", userId));
     }
@@ -76,16 +76,16 @@ public class BioController {
     @PatchMapping("/bio")
     public ResponseEntity<?> updateBioMe(@RequestBody BioRequestDTO requestBio, Authentication auth) {
         Long userId = getAuthenticatedUserId(auth);
-    
+
         try {
             boolean updated = bioService.updateBioForUser(userId, requestBio);
-        
+
             if (updated) {
                 return ResponseEntity.ok("Bio updated successfully");
             } else {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Bio not found for user");
             }
-        
+
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {

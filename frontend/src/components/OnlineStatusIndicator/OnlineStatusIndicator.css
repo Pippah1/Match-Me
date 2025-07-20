@@ -1,0 +1,95 @@
+.status-indicator {
+  position: relative;
+  display: inline-block;
+}
+
+.status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--secondary-black);
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  z-index: 10;
+}
+
+.status-dot.status-online {
+  background-color: #51cf66;
+  animation: pulse-online 2s infinite;
+}
+
+.status-dot.status-offline {
+  background-color: #6c757d;
+}
+
+.status-indicator.small .status-dot {
+  width: 8px;
+  height: 8px;
+  border-width: 1px;
+}
+
+.status-indicator.large .status-dot {
+  width: 16px;
+  height: 16px;
+  border-width: 3px;
+}
+
+@keyframes pulse-online {
+  0% {
+    box-shadow: 0 0 0 0 rgba(81, 207, 102, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(81, 207, 102, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(81, 207, 102, 0);
+  }
+}
+
+/* Responsive sizes */
+@media (max-width: 768px) {
+  .status-indicator.default .status-dot {
+    width: 10px;
+    height: 10px;
+  }
+  
+  .status-indicator.large .status-dot {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Status with label styles */
+.status-with-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.online-text {
+  color: #51cf66;
+}
+
+.offline-text {
+  color: #6c757d;
+}
+
+/* Alternative positioning for status indicators */
+.status-indicator.inline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-indicator.inline .status-dot {
+  position: relative;
+  bottom: auto;
+  right: auto;
+}

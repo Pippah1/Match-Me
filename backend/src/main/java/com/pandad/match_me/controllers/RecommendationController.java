@@ -15,7 +15,7 @@ import com.pandad.match_me.services.RecommendationService;
 
 @RestController
 public class RecommendationController {
-    
+
     @Autowired
     private RecommendationService recoService;
 

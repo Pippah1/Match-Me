@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class UserRequestDTO {
-    
+
     @NotBlank(message = "Email is required")
     @Email(message = "Not a valid email")
     private String email;

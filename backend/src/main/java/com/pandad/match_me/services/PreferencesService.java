@@ -19,14 +19,14 @@ public class PreferencesService {
 
     @Autowired
     private UserRepository userRepo;
-    
+
     public boolean createPreferencesForUser(Long id, PreferencesRequestDTO preferences) {
         User user = userRepo.findById(id)
         .orElseThrow(() -> new NoUserFoundException("User not found"));
 
         Preferences prefs = prefRepo.findByUserId(id)
         .orElse(new Preferences());
-        
+
         prefs.setUser(user);
         prefs.setPreferredGender(preferences.getPreferredGender());
         prefs.setLowestAge(preferences.getLowestAge());
@@ -53,15 +53,3 @@ public class PreferencesService {
         );
     }
 }
-
-//private Gender preferredGender;
-
-//private Integer lowestAge;
-
-//private Integer highestAge;
-
-//private List<String> preferredLanguages;
-
-//private List<String> preferredInterests;
-
-//private County preferredCounty;

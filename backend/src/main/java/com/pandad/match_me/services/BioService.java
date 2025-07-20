@@ -26,7 +26,7 @@ public class BioService {
 
     @Autowired
     private UserRepository userRepo;
-    
+
     public boolean createBioForUser(Long id, BioRequestDTO requestBio) {
     User user = userRepo.findById(id)
         .orElseThrow(() -> new NoUserFoundException("User not found"));
@@ -58,9 +58,9 @@ public class BioService {
         if (bioOpt.isEmpty()) {
             return false;
         }
-    
+
         Bio bio = bioOpt.get();
-    
+
         if (requestBio.getAge() != null) {
             bio.setAge(requestBio.getAge());
         }
@@ -76,7 +76,7 @@ public class BioService {
         if (requestBio.getCounty() != null) {
             bio.setCounty(requestBio.getCounty());
         }
-    
+
         bioRepo.save(bio);
         return true;
     }

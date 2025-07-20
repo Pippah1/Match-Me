@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { interests } from "../../variables/interests";
 import { languages } from "../../variables/languages";
@@ -153,13 +153,13 @@ export const CreatePreferences = () => {
         const age = parseInt(value);
         if (type === 'lowest') {
             setLowestAge(value);
-            // Auto-adjust highest age if it becomes invalid
+
             if (highestAge && age > parseInt(highestAge)) {
                 setHighestAge((age + 5).toString());
             }
         } else {
             setHighestAge(value);
-            // Auto-adjust lowest age if it becomes invalid
+
             if (lowestAge && age < parseInt(lowestAge)) {
                 setLowestAge((Math.max(18, age - 5)).toString());
             }

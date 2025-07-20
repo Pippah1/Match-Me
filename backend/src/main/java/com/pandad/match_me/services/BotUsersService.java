@@ -53,16 +53,27 @@ public class BotUsersService {
         try {
             for (int i = 0; i < count; i++) {
                 User bot = new User();
-                bot.setUsername(faker.name().firstName() + new Random().nextInt(900) + 100);
-                bot.setEmail(faker.internet().emailAddress());
+
+                String baseUsername = faker.name().firstName();
+                String uniqueUsername = baseUsername + "_bot_" + System.currentTimeMillis() + "_" + new Random().nextInt(1000);
+                bot.setUsername(uniqueUsername);
+
+                String uniqueEmail = "bot_" + System.currentTimeMillis() + "_" + i + "@matchme.bot";
+                bot.setEmail(uniqueEmail);
+
                 bot.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
                 Random random = new Random();
                 String aboutMe = aboutMeOptions.get(random.nextInt(aboutMeOptions.size()));
                 bot.setAboutMe(aboutMe);
                 String avatarUrl = "https://robohash.org/" + bot.getUsername() + ".png";
                 bot.setProfilePictureUrl(avatarUrl);
-                bot.setRole(Role.USER);
+                bot.setRole(Role.BOT);
+
+                bot.setOnline(true);
+
+                System.out.println("Creating bot user: " + uniqueUsername + " with email: " + uniqueEmail);
                 userRepository.save(bot);
+                System.out.println("Bot user saved successfully: " + bot.getId());
 
                 Bio botBio = new Bio();
                 botBio.setUser(bot);
@@ -108,9 +119,3 @@ public class BotUsersService {
         }
     }
 }
-
-//private Gender gender;
-//private Integer age;
-//private List<String> languages;
-//private List<String> interests;
-//private County county;

@@ -70,7 +70,7 @@ public class RecommendationService {
 
             return Integer.compare(score2, score1);
         });
-        
+
         return filteredCandidates.stream()
                          .map(bio -> bio.getUser().getId())
                          .limit(10)
@@ -99,19 +99,7 @@ public class RecommendationService {
             if (bio.getGender() == prefs.getPreferredGender()) {
                 score += 20;
             }
-            
+
         return score;
     }
 }
-
-//private Gender preferredGender;
-
-//private Integer lowestAge; (automaatselt kontrollitud, ei lisa skoori)
-
-//private Integer highestAge; (automaatselt kontrollitud, ei lisa skoori)
-
-//private List<String> preferredLanguages;
-
-//private List<String> preferredInterests;
-
-//private County preferredCounty; (automaatselt kontrollitud, ei lisa skoori)

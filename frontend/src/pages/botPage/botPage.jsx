@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import Header from "../../components/header/Header";
 import api from "../../services/api";
 
@@ -15,7 +15,7 @@ const CreateBotsPage = () => {
       setLoading(true);
       setMessage("");
       setSuccess(false);
-      
+
       const response = await api.post(`/bots/${count}`);
       if (response.data === true) {
         setMessage(`Successfully created ${count} bot${count > 1 ? 's' : ''}! 🤖`);
@@ -45,7 +45,7 @@ const CreateBotsPage = () => {
   return (
     <div className="app-container">
       <Header />
-      
+
       <main className="main-content">
         <div className="page-container" style={{ maxWidth: '600px', margin: '0 auto' }}>
           <div className="card-header text-center">

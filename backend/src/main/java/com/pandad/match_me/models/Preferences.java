@@ -126,5 +126,3 @@ public class Preferences {
         this.preferredDistanceKm = preferredDistanceKm;
     }
 }
-
-//gender, age(max and lowest), languages, interests, county(preferred range)
