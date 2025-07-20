@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -144,6 +145,19 @@ public class UserController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Could not save file: " + e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/profile-picture")
+    public ResponseEntity<?> deleteProfilePicture(Authentication auth) {
+        Long userId = getAuthenticatedUserId(auth);
+    
+        try {
+            userService.deleteProfilePicture(userId);
+            return ResponseEntity.ok("Profile picture deleted successfully");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body("Could not delete profile picture: " + e.getMessage());
         }
     }
 

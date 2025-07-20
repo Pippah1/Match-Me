@@ -1,6 +1,8 @@
 package com.pandad.match_me.services;
 
+import java.io.File;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -114,5 +116,28 @@ public class UserService {
         .orElseThrow(() -> new NoUserFoundException("User not found"));
 
         return user.getAboutMe();
-    } 
+    }
+
+    public void deleteProfilePicture(Long userId) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new NoUserFoundException("User not found"));
+
+        String profilePicUrl = user.getProfilePictureUrl();
+        
+        String fileName = Paths.get(URI.create(profilePicUrl).getPath()).getFileName().toString();
+
+        if (!fileName.equals("standard.png")) {
+            File file = new File("uploads/" + fileName);
+
+            if (file.exists()) {
+                if (!file.delete()) {
+                    throw new RuntimeException("Failed to delete file from storage");
+                }
+            }
+        }
+
+        user.setProfilePictureUrl("http://localhost:8081/uploads/standard.png");
+        userRepository.save(user);
+        
+    }
 }

@@ -55,10 +55,10 @@ public class BotUsersService {
                 User bot = new User();
 
                 String baseUsername = faker.name().firstName();
-                String uniqueUsername = baseUsername + "_bot_" + System.currentTimeMillis() + "_" + new Random().nextInt(1000);
+                String uniqueUsername = baseUsername + "_bot_" + new Random().nextInt(1000);
                 bot.setUsername(uniqueUsername);
 
-                String uniqueEmail = "bot_" + System.currentTimeMillis() + "_" + i + "@matchme.bot";
+                String uniqueEmail = "bot_" + + new Random().nextInt(1000) + "_" + i + "@matchme.bot";
                 bot.setEmail(uniqueEmail);
 
                 bot.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));

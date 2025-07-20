@@ -20,12 +20,14 @@ function Header() {
   const [profile, setProfile] = useState("");
   const [error, setError] = useState("");
   const { totalUnread } = useUnreadMessages();
+  const [loading, setLoading] = useState(false);
 
   const [gender, setGender] = useState("");
   const [age, setAge] = useState("");
   const [languages, setLanguages] = useState([]);
   const [interests, setInterests] = useState([]);
   const [county, setCounty] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
 
   const customSelectStyles = {
     control: (provided) => ({
@@ -108,9 +110,20 @@ function Header() {
     }
     if (county) data.county = county.toUpperCase();
 
-    if (Object.keys(data).length === 0) {
+    if (Object.keys(data).length === 0 && !selectedFile) {
       setError("Please fill out at least one field.");
       return;
+    }
+
+    if (selectedFile) {
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
+      await api.patch('/profile-picture', formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+
     }
 
     try {
@@ -180,6 +193,41 @@ function Header() {
   if (!user) {
     return null;
   }
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+
+      if (file.size > 5 * 1024 * 1024) {
+          setError("File size must be less than 5MB.");
+          return;
+      }
+
+      if (!file.type.startsWith('image/')) {
+          setError("Please select an image file.");
+          return;
+      }
+      setSelectedFile(file);
+      setError("");
+    }
+  };
+
+  const handleDeletePicture = async () => {
+    if (loading) return;
+    try {
+      setLoading(true);
+      await api.delete('/profile-picture');
+      setSelectedFile(null);
+      
+      setError(null);
+      alert("Profile picture deleted successfully");
+    } catch (error) {
+      console.error(error);
+      setError("Failed to delete profile picture");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <>
@@ -281,11 +329,6 @@ function Header() {
                 <div className="info-item">
                   <span className="info-label">Email:</span>
                   <span className="info-value">{user.email}</span>
-                </div>
-
-                <div className="info-item">
-                  <span className="info-label">User ID:</span>
-                  <span className="info-value">{user.userId}</span>
                 </div>
 
                 <div className="info-item">
@@ -452,6 +495,66 @@ function Header() {
                       </option>
                     ))}
                   </select>
+
+                  <label htmlFor="pictureFile" className="form-label">Change Profile Picture</label>
+                          <div style={{ 
+                            border: '2px dashed var(--tertiary-black)', 
+                            borderRadius: 'var(--border-radius)',
+                            padding: '2rem',
+                            textAlign: 'center',
+                            transition: 'var(--transition)'
+                          }}>
+                          <input 
+                            type="file"
+                            id="pictureFile"
+                            accept="image/*"
+                            onChange={handleFileChange}
+                            disabled={loading}
+                            style={{ display: 'none' }}
+                          />
+                          <label 
+                            htmlFor="pictureFile" 
+                            style={{ 
+                                cursor: loading ? 'not-allowed' : 'pointer',
+                                display: 'block'
+                            }}
+                          >
+                        <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📷</div>
+                        {selectedFile ? (
+                          <>
+                              <p className="text-yellow" style={{ fontWeight: '600' }}>
+                                  {selectedFile.name}
+                              </p>
+                              <p className="text-gray">Click to change</p>
+                          </>
+                        ) : (
+                          <>
+                              <p className="text-light">Click to upload a profile picture</p>
+                              <p className="text-gray">Max 5MB, JPG, PNG, GIF</p>
+                          </>
+                        )}
+                    </label>
+
+                    <button 
+        type="button"
+        onClick={handleDeletePicture}
+        disabled={loading}
+        style={{
+            marginTop: '1rem',
+            backgroundColor: 'var(--error-color)',
+            color: '#fff',
+            border: 'none',
+            padding: '0.5rem 1rem',
+            borderRadius: 'var(--border-radius)',
+            cursor: loading ? 'not-allowed' : 'pointer',
+            transition: 'var(--transition)'
+        }}
+    >
+        Delete Profile Picture
+    </button>
+                  </div>
+
+                  
                 </div>
 
                 {error && <div className="error-message">{error}</div>}
