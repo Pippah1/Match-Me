@@ -225,7 +225,20 @@ function Header() {
               onClick={() => setShowProfileModal(true)}
               title="View Profile"
             >
-              {user.username?.charAt(0).toUpperCase() || 'U'}
+              {user.profilePic ? (
+                <img
+                  src={user.profilePic}
+                  alt={`${user.username}'s profile`}
+                  style={{ 
+                    width: '100%', 
+                    height: '100%', 
+                    objectFit: 'cover',
+                    borderRadius: '50%'
+                  }}
+                />
+              ) : (
+                user.username?.charAt(0).toUpperCase() || 'U'
+              )}
             </div>
           </div>
           
