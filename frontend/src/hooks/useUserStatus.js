@@ -24,14 +24,13 @@ export const useUserStatus = (userId) => {
 
         fetchUserStatus();
 
-        // Set up WebSocket listener for real-time status updates
         const unsubscribe = webSocketService.subscribe('status', (statusUpdate) => {
             if (statusUpdate.userId === parseInt(userId)) {
                 setIsOnline(statusUpdate.isOnline);
                 setLastSeen(statusUpdate.lastSeen);
             }
         });
-        
+
         return unsubscribe;
     }, [userId]);
 
@@ -44,18 +43,17 @@ export const useUnreadMessages = () => {
 
     const fetchUnreadMessages = async () => {
         try {
-            // Debug: Check if token exists
+
             const token = localStorage.getItem("token");
             console.log("fetchUnreadMessages - Token exists:", !!token);
             if (token) {
                 console.log("fetchUnreadMessages - Token preview:", token.substring(0, 20) + "...");
             }
-            
+
             const response = await api.get('/unread-messages');
             const data = response.data;
             setTotalUnread(data.total || 0);
-            
-            // Extract individual user unread counts
+
             const counts = {};
             Object.keys(data).forEach(key => {
                 if (key.startsWith('from_')) {
@@ -74,7 +72,7 @@ export const useUnreadMessages = () => {
     const markMessagesAsRead = async (senderId) => {
         try {
             await api.post(`/mark-messages-read/${senderId}`);
-            // Update local state
+
             setUnreadCounts(prev => {
                 const newCounts = { ...prev };
                 const previousCount = newCounts[senderId] || 0;
@@ -89,10 +87,9 @@ export const useUnreadMessages = () => {
 
     useEffect(() => {
         fetchUnreadMessages();
-        
-        // Set up polling for unread messages (every 30 seconds)
+
         const interval = setInterval(fetchUnreadMessages, 30000);
-        
+
         return () => clearInterval(interval);
     }, []);
 

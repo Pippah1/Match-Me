@@ -21,7 +21,6 @@ public class OllamaConfig {
         private int startupTimeoutSeconds = 120;
         private boolean autoDownload = true;
 
-        // Getters and setters
         public String getModel() {
             return model;
         }

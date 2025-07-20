@@ -29,13 +29,12 @@ public class UserStatusService {
             User user = userOpt.get();
             user.setOnline(true);
             userRepository.save(user);
-            
-            // Broadcast status update
+
             Map<String, Object> statusUpdate = new HashMap<>();
             statusUpdate.put("userId", userId);
             statusUpdate.put("isOnline", true);
             statusUpdate.put("lastSeen", null);
-            
+
             messagingTemplate.convertAndSend("/topic/status/" + userId, statusUpdate);
         }
     }
@@ -44,22 +43,20 @@ public class UserStatusService {
         Optional<User> userOpt = userRepository.findById(userId);
         if (userOpt.isPresent()) {
             User user = userOpt.get();
-            
-            // Never set bots as offline
+
             if (user.getRole() == Role.BOT) {
                 System.out.println("Attempted to set bot " + user.getUsername() + " offline, but bots should always stay online");
                 return;
             }
-            
+
             user.setOnline(false); // This will also set lastSeen
             userRepository.save(user);
-            
-            // Broadcast status update
+
             Map<String, Object> statusUpdate = new HashMap<>();
             statusUpdate.put("userId", userId);
             statusUpdate.put("isOnline", false);
             statusUpdate.put("lastSeen", user.getLastSeen().toString());
-            
+
             messagingTemplate.convertAndSend("/topic/status/" + userId, statusUpdate);
         }
     }
@@ -74,15 +71,11 @@ public class UserStatusService {
         return userOpt.map(User::getLastSeen).orElse(null);
     }
 
-    /**
-     * Ensures all bots remain online. This method runs every 5 minutes to
-     * make sure bots don't accidentally get marked as offline.
-     */
     @Scheduled(fixedRate = 300000) // Run every 5 minutes (300,000 ms)
     public void keepBotsOnline() {
         try {
             List<User> bots = userRepository.findByRole(Role.BOT);
-            
+
             for (User bot : bots) {
                 if (!bot.isOnline()) {
                     bot.setOnline(true);
@@ -95,14 +88,10 @@ public class UserStatusService {
         }
     }
 
-    /**
-     * Manually ensures all bots are online. Can be called at application startup
-     * or when needed.
-     */
     public void ensureAllBotsOnline() {
         try {
             List<User> bots = userRepository.findByRole(Role.BOT);
-            
+
             int updated = 0;
             for (User bot : bots) {
                 if (!bot.isOnline()) {
@@ -111,7 +100,7 @@ public class UserStatusService {
                     updated++;
                 }
             }
-            
+
             System.out.println("Ensured " + bots.size() + " bots are online (updated " + updated + " bots)");
         } catch (Exception e) {
             System.err.println("Error ensuring bots are online: " + e.getMessage());

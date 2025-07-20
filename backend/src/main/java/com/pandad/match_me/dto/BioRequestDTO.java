@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 
 public class BioRequestDTO {
-    
+
     private Gender gender;
 
     @Min(value = 18, message = "Lowest age must be atleast 18")

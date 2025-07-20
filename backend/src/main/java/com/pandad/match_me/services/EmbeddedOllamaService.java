@@ -36,7 +36,7 @@ public class EmbeddedOllamaService {
         CompletableFuture.runAsync(() -> {
             try {
                 System.out.println("🚀 Connecting to Ollama service...");
-                // First try to connect to existing Ollama service
+
                 if (isOllamaServiceRunning()) {
                     System.out.println("✅ Found running Ollama service!");
                     ensureModelIsAvailable();
@@ -55,13 +55,13 @@ public class EmbeddedOllamaService {
 
     private boolean isOllamaServiceRunning() {
         try {
-            // Try to connect to Ollama service
+
             HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://127.0.0.1:11434/api/version"))
                 .timeout(Duration.ofSeconds(5))
                 .GET()
                 .build();
-            
+
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             return response.statusCode() == 200;
         } catch (Exception e) {
@@ -70,20 +70,18 @@ public class EmbeddedOllamaService {
     }
 
     private void startEmbeddedOllama() throws IOException, InterruptedException {
-        // Create ollama directory in the project
+
         Path ollamaDir = Paths.get("ollama");
         if (!Files.exists(ollamaDir)) {
             Files.createDirectories(ollamaDir);
         }
 
-        // Download Ollama binary if not exists
         Path ollama = ollamaDir.resolve("ollama.exe");
         if (!Files.exists(ollama)) {
             System.out.println("📥 Downloading Ollama binary...");
             downloadOllamaBinary(ollama);
         }
 
-        // Start Ollama serve process
         ProcessBuilder pb = new ProcessBuilder(ollama.toString(), "serve");
         pb.environment().put("OLLAMA_HOST", "127.0.0.1:11434");
         pb.environment().put("OLLAMA_ORIGINS", "*");
@@ -93,7 +91,6 @@ public class EmbeddedOllamaService {
         ollamaProcess = pb.start();
         System.out.println("🔄 Ollama process started with PID: " + ollamaProcess.pid());
 
-        // Log output in background
         CompletableFuture.runAsync(() -> {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(ollamaProcess.getInputStream()))) {
                 String line;
@@ -107,14 +104,14 @@ public class EmbeddedOllamaService {
     }
 
     private void downloadOllamaBinary(Path targetPath) throws IOException, InterruptedException {
-        // For Windows x64
+
         String downloadUrl = "https://github.com/ollama/ollama/releases/latest/download/ollama-windows-amd64.exe";
-        
+
         ProcessBuilder pb = new ProcessBuilder("powershell", "-Command",
             "Invoke-WebRequest -Uri '" + downloadUrl + "' -OutFile '" + targetPath.toString() + "'");
         Process process = pb.start();
         int exitCode = process.waitFor();
-        
+
         if (exitCode == 0) {
             System.out.println("✅ Ollama binary downloaded successfully");
         } else {
@@ -131,14 +128,14 @@ public class EmbeddedOllamaService {
                     .timeout(Duration.ofSeconds(2))
                     .GET()
                     .build();
-                
+
                 HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
                 if (response.statusCode() == 200) {
                     System.out.println("✅ Ollama is responding!");
                     return;
                 }
             } catch (Exception e) {
-                // Ollama not ready yet, continue waiting
+
             }
             Thread.sleep(1000);
         }
@@ -147,17 +144,16 @@ public class EmbeddedOllamaService {
 
     private void ensureModelIsAvailable() throws IOException, InterruptedException {
         System.out.println("🔍 Checking if model " + OLLAMA_MODEL + " is available...");
-        
-        // Check if model exists
+
         try {
             HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:11434/api/tags"))
                 .GET()
                 .build();
-            
+
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             JsonNode tags = objectMapper.readTree(response.body());
-            
+
             boolean modelExists = false;
             if (tags.has("models")) {
                 for (JsonNode model : tags.get("models")) {
@@ -167,7 +163,7 @@ public class EmbeddedOllamaService {
                     }
                 }
             }
-            
+
             if (!modelExists) {
                 System.out.println("📥 Pulling " + OLLAMA_MODEL + " model...");
                 pullModel();
@@ -182,16 +178,16 @@ public class EmbeddedOllamaService {
 
     private void pullModel() throws IOException, InterruptedException {
         String requestBody = "{\"name\":\"" + OLLAMA_MODEL + "\"}";
-        
+
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("http://localhost:11434/api/pull"))
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(requestBody))
             .build();
-        
+
         System.out.println("⏳ Pulling model, this may take several minutes...");
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        
+
         if (response.statusCode() == 200) {
             System.out.println("✅ Model " + OLLAMA_MODEL + " pulled successfully!");
         } else {
@@ -206,16 +202,15 @@ public class EmbeddedOllamaService {
     public String generateResponse(String prompt) throws IOException, InterruptedException {
         return generateConversationalResponse(prompt, 1);
     }
-    
+
     public String generateConversationalResponse(String prompt, int attempt) throws IOException, InterruptedException {
         if (!isOllamaReady) {
             throw new IllegalStateException("Ollama service is not ready yet");
         }
 
-        // More generous parameters to allow better responses
         double temperature = 0.7; // Fixed temperature
         int maxTokens = 80; // Increased token limit
-        
+
         String requestBody = String.format(
             "{\"model\":\"%s\",\"prompt\":\"%s\",\"stream\":false,\"options\":{\"temperature\":%f,\"top_p\":0.9,\"max_tokens\":%d}}",
             OLLAMA_MODEL, prompt.replace("\"", "\\\"").replace("\n", "\\n"), temperature, maxTokens
@@ -228,72 +223,64 @@ public class EmbeddedOllamaService {
             .build();
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        
+
         if (response.statusCode() == 200) {
             JsonNode responseNode = objectMapper.readTree(response.body());
             String rawResponse = responseNode.get("response").asText().trim();
-            
+
             String cleanedResponse = extractFinalAnswer(rawResponse);
-            
-            // If extraction failed and we have attempts left, return null to signal retry
+
             if (cleanedResponse == null && attempt < 3) {
                 System.out.println("🔄 Response rejected, will retry with attempt " + (attempt + 1));
                 return null;
             }
-            
-            // Final fallback if all attempts failed
+
             if (cleanedResponse == null) {
                 System.out.println("⚠️ All attempts failed, using basic response");
                 return "I'd love to hear more about that!";
             }
-            
+
             return cleanedResponse;
         } else {
             throw new IOException("Ollama request failed: " + response.body());
         }
     }
-    
+
     private String extractFinalAnswer(String rawResponse) {
         System.out.println("🔍 Raw LLM Response: " + rawResponse);
-        
+
         String cleanedResponse = rawResponse;
-        
-        // Step 1: Remove thinking tags
+
         cleanedResponse = cleanedResponse.replaceAll("(?s)<think>.*?</think>", "").trim();
-        
-        // Step 2: MUCH MORE LENIENT filtering - only reject truly bad responses
+
         if (cleanedResponse.toLowerCase().contains("i'm maya kask") ||
             cleanedResponse.toLowerCase().contains("artist and yoga instructor")) {
-            
+
             System.out.println("🚫 Response rejected - wrong identity");
             return null; // Signal retry needed
         }
-        
-        // Only reject if REALLY too long (over 300 chars)
+
         if (cleanedResponse.length() > 300) {
             System.out.println("🚫 Response rejected - way too long (" + cleanedResponse.length() + " chars)");
             return null;
         }
-        
-        // Step 3: Clean up formatting
+
         cleanedResponse = cleanedResponse.replaceAll("\\*\\*(.*?)\\*\\*", "$1");
         cleanedResponse = cleanedResponse.replaceAll("\\*(.*?)\\*", "$1");
         cleanedResponse = cleanedResponse.trim();
-        
-        // Step 4: Remove obvious prefixes only
+
         cleanedResponse = cleanedResponse.replaceAll("^(Response:|Answer:|Michele:|Maya:|Alex:|Sarah:|Jordan:)\\s*", "");
         cleanedResponse = cleanedResponse.trim();
-        
-        // Step 5: Much more lenient acceptance - accept almost everything
+
         if (cleanedResponse.isEmpty()) {
             System.out.println("🚫 Response empty after cleaning");
             return null;
         }
-        
+
         System.out.println("✅ Accepted Response: " + cleanedResponse);
         return cleanedResponse;
     }
-    
+
     @PreDestroy
     public void stopOllama() {
         if (ollamaProcess != null && ollamaProcess.isAlive()) {

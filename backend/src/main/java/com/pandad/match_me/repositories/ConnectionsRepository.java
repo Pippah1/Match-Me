@@ -30,9 +30,3 @@ public interface ConnectionsRepository extends JpaRepository<Connections, Long> 
     @Query("SELECT c FROM Connections c WHERE ((c.requester = :user1 AND c.receiver = :user2) OR (c.requester = :user2 AND c.receiver = :user1)) AND c.status = 'ACCEPTED'")
     Optional<Connections> findAcceptedConnectionBetween(@Param("user1") User user1, @Param("user2") User user2);
 }
-
-//Check if a request already exists
-//
-//Get all pending requests for a user
-//
-//Get all accepted connections

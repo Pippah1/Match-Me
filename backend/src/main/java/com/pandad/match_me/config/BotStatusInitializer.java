@@ -15,13 +15,13 @@ public class BotStatusInitializer implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws Exception {
         try {
-            // Ensure all bots are online when the application starts
+
             userStatusService.ensureAllBotsOnline();
             System.out.println("✅ Bot status initialization completed successfully.");
         } catch (Exception e) {
             System.err.println("❌ Error during bot status initialization: " + e.getMessage());
             e.printStackTrace();
-            // Don't throw the exception to prevent app startup failure
+
         }
     }
 }

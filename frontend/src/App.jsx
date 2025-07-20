@@ -47,7 +47,7 @@ function App() {
                   <ConnectionsPage />
               </PrivateRoute>           
             } />
-            
+
             <Route path="/complete-user" element={
               <PrivateRoute>
                 <CreateUser/>

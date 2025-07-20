@@ -8,7 +8,7 @@ import com.pandad.match_me.models.enums.Interests;
 import com.pandad.match_me.models.enums.Languages;
 
 public class PreferencesResponseDTO {
-    
+
     private Gender preferredGender;
     private Integer lowestAge;
     private Integer highestAge;

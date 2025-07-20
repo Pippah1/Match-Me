@@ -3,8 +3,7 @@ import api from './api';
 class AIBotService {
     constructor() {
         this.isEnabled = true;
-        
-        // Define unique personalities for different bots with gender-specific dating prompts
+
         this.botPersonalities = {
             'sarah_bot_': {
                 name: 'Sarah',
@@ -127,30 +126,27 @@ Answer questions authentically and show genuine interest in their Estonian life 
 
     getBotPersonality(botUsername) {
         console.log('Getting personality for bot:', botUsername);
-        
-        // Check for our predefined bots first
+
         for (const [key, personality] of Object.entries(this.botPersonalities)) {
             if (botUsername && botUsername.includes(key)) {
                 console.log('Found predefined personality:', personality.name);
                 return personality;
             }
         }
-        
-        // For any other bot (like Laury_bot_xxx), assign a random personality
+
         if (botUsername && botUsername.toLowerCase().includes('bot')) {
             const personalityKeys = Object.keys(this.botPersonalities).filter(key => key !== 'default');
             const randomKey = personalityKeys[Math.floor(Math.random() * personalityKeys.length)];
             const randomPersonality = this.botPersonalities[randomKey];
-            
-            // Customize the name to match the bot username
+
             const customPersonality = { ...randomPersonality };
             const extractedName = botUsername.split('_')[0] || 'Bot';
             customPersonality.name = extractedName.charAt(0).toUpperCase() + extractedName.slice(1);
-            
+
             console.log('Assigned random personality:', customPersonality.name, 'based on', randomKey);
             return customPersonality;
         }
-        
+
         console.log('Using default personality');
         return this.botPersonalities.default;
     }
@@ -158,12 +154,10 @@ Answer questions authentically and show genuine interest in their Estonian life 
     async getBotResponse(userMessage, conversationHistory = [], botUsername = '') {
         try {
             console.log('🤖 Getting LLM response for:', botUsername);
-            
-            // Get bot personality
+
             const personality = this.getBotPersonality(botUsername);
             console.log('📋 Using personality:', personality.name);
-            
-            // Call Ollama backend endpoint - ONLY SOURCE OF RESPONSES
+
             const response = await api.post('/api/bot/ollama-chat', {
                 message: userMessage,
                 history: conversationHistory.slice(-10), // Last 10 messages for context
@@ -172,8 +166,7 @@ Answer questions authentically and show genuine interest in their Estonian life 
             });
 
             console.log('✅ Got LLM response:', response.data.response);
-            
-            // Check if there's a follow-up response
+
             if (response.data.hasFollowUp && response.data.followUp) {
                 console.log('✅ Got follow-up response:', response.data.followUp);
                 return {
@@ -182,15 +175,14 @@ Answer questions authentically and show genuine interest in their Estonian life 
                     hasFollowUp: true
                 };
             }
-            
+
             return {
                 response: response.data.response,
                 hasFollowUp: false
             };
         } catch (error) {
             console.error('❌ Error getting LLM bot response:', error);
-            
-            // Return error message instead of fallback - NO FALLBACKS ALLOWED
+
             return {
                 response: "I'm having trouble connecting to my thoughts right now... Could you try again? 🤔",
                 hasFollowUp: false
@@ -201,8 +193,7 @@ Answer questions authentically and show genuine interest in their Estonian life 
     getPersonalizedFallbackResponse(userMessage, botUsername) {
         const personality = this.getBotPersonality(botUsername);
         const lowerMessage = userMessage.toLowerCase();
-        
-        // Personality-specific responses
+
         if (botUsername.includes('sarah_bot_')) {
             if (lowerMessage.includes('photo') || lowerMessage.includes('picture')) {
                 return "I love photography! I actually just got back from shooting a sunrise at the mountains. There's something magical about capturing those golden hour moments. Do you enjoy taking photos too?";
@@ -214,7 +205,7 @@ Answer questions authentically and show genuine interest in their Estonian life 
                 return "Yes! I'm obsessed with discovering new indie artists. I actually went to this amazing underground show last week. What kind of music gets you excited?";
             }
         }
-        
+
         if (botUsername.includes('alex_bot_')) {
             if (lowerMessage.includes('tech') || lowerMessage.includes('code') || lowerMessage.includes('computer')) {
                 return "Nice, a fellow tech enthusiast! I'm actually working on this cool AI project right now. Technology is amazing but I love balancing it with outdoor adventures. Are you in tech too?";
@@ -226,7 +217,7 @@ Answer questions authentically and show genuine interest in their Estonian life 
                 return "Rock climbing changed my life! It's the perfect mix of physical challenge and mental focus. Plus the views are incredible. Do you have any sports or activities that push your limits?";
             }
         }
-        
+
         if (botUsername.includes('maya_bot_')) {
             if (lowerMessage.includes('art') || lowerMessage.includes('paint') || lowerMessage.includes('create')) {
                 return "Art is such a beautiful way to express the soul! I'm currently working on this series inspired by meditation and nature. Creativity flows when we're truly present. What inspires your creative side?";
@@ -238,18 +229,16 @@ Answer questions authentically and show genuine interest in their Estonian life 
                 return "Live music feeds the soul! I love how music can transport us and connect us to something deeper. I recently went to this amazing acoustic show under the stars. What music moves your spirit?";
             }
         }
-        
-        // General contextual responses
+
         if (lowerMessage.includes('work') || lowerMessage.includes('job')) {
             return `Work keeps me busy, but I love what I do! As ${personality.name}, I believe in finding passion in everything. What about your work - does it inspire you or is it more of a stepping stone to your dreams?`;
         }
-        
+
         if (lowerMessage.includes('hobby') || lowerMessage.includes('interest')) {
             const randomInterest = personality.interests[Math.floor(Math.random() * personality.interests.length)];
             return `That sounds fascinating! I'm really into ${randomInterest} myself. It's amazing how hobbies can reveal so much about a person's character. What drew you to that particular interest?`;
         }
-        
-        // Personality-based general responses
+
         const personalityResponses = {
             'sarah_bot_': [
                 "That's so interesting! You know, I was just thinking about something similar while on my morning hike. Life has these funny ways of connecting things, doesn't it?",
@@ -267,25 +256,22 @@ Answer questions authentically and show genuine interest in their Estonian life 
                 "That resonates with my soul! Life is like art - it's not about perfection, but about authentic expression. What's something you're passionate about creating or experiencing?"
             ]
         };
-        
-        // Get personality-specific responses
+
         const botKey = Object.keys(personalityResponses).find(key => botUsername.includes(key));
         if (botKey && personalityResponses[botKey]) {
             const responses = personalityResponses[botKey];
             return responses[Math.floor(Math.random() * responses.length)];
         }
-        
-        // Default responses with personality touch
+
         const defaultResponses = [
             `That's really intriguing! As someone who values genuine connections, I'd love to understand your perspective better. What's the story behind that?`,
             `I find your way of thinking really engaging! It's refreshing to meet someone who's so thoughtful. What else has been on your mind lately?`,
             `What an interesting insight! I love how every person has such unique experiences to share. Tell me, what's something that's shaped who you are today?`
         ];
-        
+
         return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
     }
 
-    // Generate contextual prompt for AI service
     generateContextualPrompt(userMessage, history, personality) {
         const context = history.length > 0 
             ? `Previous conversation context: ${history.map(msg => `${msg.role}: ${msg.content}`).join('\n')}\n\n`

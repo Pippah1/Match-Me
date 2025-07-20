@@ -53,16 +53,14 @@ public class BotUsersService {
         try {
             for (int i = 0; i < count; i++) {
                 User bot = new User();
-                
-                // Generate unique username with timestamp to avoid duplicates
+
                 String baseUsername = faker.name().firstName();
                 String uniqueUsername = baseUsername + "_bot_" + System.currentTimeMillis() + "_" + new Random().nextInt(1000);
                 bot.setUsername(uniqueUsername);
-                
-                // Generate unique email with timestamp
+
                 String uniqueEmail = "bot_" + System.currentTimeMillis() + "_" + i + "@matchme.bot";
                 bot.setEmail(uniqueEmail);
-                
+
                 bot.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
                 Random random = new Random();
                 String aboutMe = aboutMeOptions.get(random.nextInt(aboutMeOptions.size()));
@@ -70,9 +68,9 @@ public class BotUsersService {
                 String avatarUrl = "https://robohash.org/" + bot.getUsername() + ".png";
                 bot.setProfilePictureUrl(avatarUrl);
                 bot.setRole(Role.BOT);
-                // Set bots as online by default
+
                 bot.setOnline(true);
-                
+
                 System.out.println("Creating bot user: " + uniqueUsername + " with email: " + uniqueEmail);
                 userRepository.save(bot);
                 System.out.println("Bot user saved successfully: " + bot.getId());
@@ -118,9 +116,3 @@ public class BotUsersService {
         }
     }
 }
-
-//private Gender gender;
-//private Integer age;
-//private List<String> languages;
-//private List<String> interests;
-//private County county;

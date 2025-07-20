@@ -131,7 +131,7 @@ public class UserController {
 
     @PatchMapping("/profile-picture")
     public ResponseEntity<?> setProfilePicture(@RequestParam MultipartFile file, Authentication auth) {
-        
+
         Long userId = getAuthenticatedUserId(auth);
 
         try {
@@ -155,7 +155,7 @@ public class UserController {
 
         boolean access = accessService.canAccessProfile(userId, id);
         System.out.println("Access granted: " + access);
-        
+
         if (access) {
             Optional<User> targetUserOpt = userRepo.findById(id);
             if (targetUserOpt.isPresent()) {

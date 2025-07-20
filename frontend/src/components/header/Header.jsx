@@ -119,7 +119,7 @@ function Header() {
       setError("");
       const updatedBio = await fetchUserBio();
       setBio(updatedBio);
-      // Reset form
+
       setGender("");
       setAge("");
       setLanguages([]);
@@ -135,7 +135,7 @@ function Header() {
     setShowProfileModal(false);
     setShowEditModal(false);
     setError("");
-    // Reset form data
+
     setGender("");
     setAge("");
     setLanguages([]);
@@ -233,7 +233,7 @@ function Header() {
               {user.username?.charAt(0).toUpperCase() || 'U'}
             </div>
           </div>
-          
+
           <button 
             className="secondary"
             onClick={handleLogout}
@@ -257,24 +257,24 @@ function Header() {
               <h2 className="modal-title">Profile Information</h2>
               <button className="modal-close" onClick={handleCloseModal}>×</button>
             </div>
-            
+
             <div className="modal-body">
               <div className="user-info">
                 <div className="info-item">
                   <span className="info-label">Username:</span>
                   <span className="info-value">{user.username}</span>
                 </div>
-                
+
                 <div className="info-item">
                   <span className="info-label">Email:</span>
                   <span className="info-value">{user.email}</span>
                 </div>
-                
+
                 <div className="info-item">
                   <span className="info-label">User ID:</span>
                   <span className="info-value">{user.userId}</span>
                 </div>
-                
+
                 <div className="info-item">
                   <span className="info-label">Gender:</span>
                   <span className="info-value">
@@ -283,12 +283,12 @@ function Header() {
                       : "Not specified"}
                   </span>
                 </div>
-                
+
                 <div className="info-item">
                   <span className="info-label">Age:</span>
                   <span className="info-value">{bio?.age || "Not specified"}</span>
                 </div>
-                
+
                 <div className="info-item">
                   <span className="info-label">County:</span>
                   <span className="info-value">
@@ -297,7 +297,7 @@ function Header() {
                       : "Not specified"}
                   </span>
                 </div>
-                
+
                 {bio?.languages && bio.languages.length > 0 && (
                   <div className="info-item">
                     <span className="info-label">Languages:</span>
@@ -310,7 +310,7 @@ function Header() {
                     </div>
                   </div>
                 )}
-                
+
                 {bio?.interests && bio.interests.length > 0 && (
                   <div className="info-item">
                     <span className="info-label">Interests:</span>
@@ -323,7 +323,7 @@ function Header() {
                     </div>
                   </div>
                 )}
-                
+
                 <div className="info-item">
                   <span className="info-label">About me:</span>
                   <span className="info-value">{profile?.aboutMe || "No description provided"}</span>

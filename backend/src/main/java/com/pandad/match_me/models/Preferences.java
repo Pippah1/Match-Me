@@ -45,7 +45,6 @@ public class Preferences {
     @ElementCollection
     private List<Interests> preferredInterests;
 
-    //somehow get the geographical data stuff here;
     @Column(nullable = false)
     private County preferredCounty;
 
@@ -128,5 +127,3 @@ public class Preferences {
         this.preferredCounty = preferredCounty;
     }
 }
-
-//gender, age(max and lowest), languages, interests, county(preferred range)

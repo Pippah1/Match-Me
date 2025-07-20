@@ -1,7 +1,6 @@
 import SockJS from 'sockjs-client';
 import { Stomp } from '@stomp/stompjs';
 
-// STOMP WebSocket service for real-time features
 class WebSocketService {
     constructor() {
         this.stompClient = null;
@@ -23,11 +22,9 @@ class WebSocketService {
         try {
             const socket = new SockJS('http://localhost:8081/ws');
             this.stompClient = Stomp.over(socket);
-            
-            // Disable debug messages
+
             this.stompClient.debug = null;
 
-            // Get JWT token for authentication
             const token = localStorage.getItem('token');
             const headers = {};
             if (token) {
@@ -40,8 +37,7 @@ class WebSocketService {
                     console.log('WebSocket connected:', frame);
                     this.isConnected = true;
                     this.reconnectAttempts = 0;
-                    
-                    // Subscribe to user's personal queue
+
                     this.stompClient.subscribe(`/user/${userId}/queue/messages`, (message) => {
                         const data = JSON.parse(message.body);
                         this.notifySubscribers('message', data);
@@ -52,7 +48,6 @@ class WebSocketService {
                         this.notifySubscribers('typing', data);
                     });
 
-                    // Subscribe to status updates for this user
                     this.stompClient.subscribe(`/topic/status/${userId}`, (message) => {
                         const data = JSON.parse(message.body);
                         this.notifySubscribers('status', data);
@@ -85,7 +80,6 @@ class WebSocketService {
         }
         this.subscribers.get(eventType).push(callback);
 
-        // Return unsubscribe function
         return () => {
             const callbacks = this.subscribers.get(eventType);
             if (callbacks) {

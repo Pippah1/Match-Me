@@ -122,7 +122,7 @@ export const CreateUser = () => {
     const handleSubmitProfile = async (e) => {
         e.preventDefault();
         setError("");
-        
+
         if (!aboutMe.trim()) {
             setError("Please tell us about yourself.");
             return;
@@ -153,12 +153,12 @@ export const CreateUser = () => {
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            // Check file size (max 5MB)
+
             if (file.size > 5 * 1024 * 1024) {
                 setError("File size must be less than 5MB.");
                 return;
             }
-            // Check file type
+
             if (!file.type.startsWith('image/')) {
                 setError("Please select an image file.");
                 return;
@@ -172,7 +172,7 @@ export const CreateUser = () => {
         <div className="app-container">
             <div className="main-content" style={{ minHeight: '100vh', paddingTop: '2rem' }}>
                 <div className="page-container" style={{ maxWidth: '600px', margin: '0 auto' }}>
-                    
+
                     {formCount === 1 && (
                         <div className="fade-in">
                             <div className="text-center mb-4">

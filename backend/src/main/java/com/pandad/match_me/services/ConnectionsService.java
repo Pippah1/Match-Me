@@ -61,15 +61,13 @@ public class ConnectionsService {
         Connections request = new Connections();
         request.setRequester(requester);
         request.setReceiver(receiver);
-        
-        // If receiver is a bot, automatically accept the connection
+
         if (receiver.getRole() == Role.BOT) {
             request.setStatus(RequestStatus.ACCEPTED);
             connectionsRepo.save(request);
-            
-            // Send a greeting message from the bot
+
             sendBotGreeting(receiver.getId(), requester.getId());
-            
+
             return new ConnectionResultDTO(true, "Connected with bot immediately!", true, true);
         } else {
             request.setStatus(RequestStatus.PENDING);
@@ -203,23 +201,13 @@ public class ConnectionsService {
     private void sendBotGreeting(Long botId, Long userId) {
         Random random = new Random();
         String greetingMessage = BOT_GREETING_MESSAGES.get(random.nextInt(BOT_GREETING_MESSAGES.size()));
-        
+
         Chat botGreeting = new Chat();
         botGreeting.setSenderId(botId);
         botGreeting.setReceiverId(userId);
         botGreeting.setContent(greetingMessage);
         botGreeting.setTimestamp(LocalDateTime.now());
-        
+
         chatRepo.save(botGreeting);
     }
 }
-
-//Create connection(done)
-
-//Respond to a request(done)
-
-//Get pending requests(done)
-
-//Get connections(done)
-
-//Disconnect connection

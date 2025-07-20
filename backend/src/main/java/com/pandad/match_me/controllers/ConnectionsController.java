@@ -41,9 +41,9 @@ public class ConnectionsController {
     @PostMapping("/request/{id}")
     public ResponseEntity<?> sendRequest(@PathVariable("id") Long receiverId, Authentication auth) {
         Long userId = getAuthenticatedUserId(auth);
-        
+
         ConnectionResultDTO result = service.createConnectionDetailed(userId, receiverId);
-        
+
         if (result.isSuccess()) {
             return ResponseEntity.ok(result);
         } else {
@@ -54,7 +54,7 @@ public class ConnectionsController {
     @PostMapping("/dismiss/{id}")
     public ResponseEntity<?> dismissUser(@PathVariable("id") Long dismissedUserId, Authentication auth) {
         Long userId = getAuthenticatedUserId(auth);
-    
+
         boolean success = service.dismissUser(userId, dismissedUserId);
         return ResponseEntity.ok(success ? "User dismissed" : "Failed to dismiss user");
     }
@@ -105,7 +105,7 @@ public class ConnectionsController {
         Long userId = getAuthenticatedUserId(auth);
 
         boolean success = service.unAddConnection(id, userId);
-        
+
         return ResponseEntity.ok(success ? "Disconnected" : "Failed to disconnect user");
     }
 }

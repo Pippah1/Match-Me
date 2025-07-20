@@ -40,20 +40,18 @@ public class AIBotController {
             System.out.println("AI Bot Chat - User message: " + userMessage);
             System.out.println("AI Bot Chat - Bot name: " + botName);
 
-            // If OpenAI API key is not configured, return personality-based fallback response
             if (openaiApiKey == null || openaiApiKey.trim().isEmpty()) {
                 return ResponseEntity.ok(Map.of("response", getPersonalityFallbackResponse(userMessage, personality, botName)));
             }
 
-            // Call OpenAI with personality context
             String response = callOpenAIWithPersonality(userMessage, history, personality, botName);
-            
+
             return ResponseEntity.ok(Map.of("response", response));
-            
+
         } catch (Exception e) {
             System.err.println("Error in AI bot chat: " + e.getMessage());
             e.printStackTrace();
-            // Return fallback response on any error
+
             String userMessage = (String) request.get("message");
             @SuppressWarnings("unchecked")
             Map<String, Object> personality = (Map<String, Object>) request.get("personality");
@@ -65,17 +63,15 @@ public class AIBotController {
     private String callOpenAIWithPersonality(String userMessage, List<Map<String, String>> history, Map<String, Object> personality, String botName) {
         try {
             String url = "https://api.openai.com/v1/chat/completions";
-            
+
             HttpHeaders headers = new HttpHeaders();
             headers.set("Authorization", "Bearer " + openaiApiKey);
             headers.set("Content-Type", "application/json");
 
-            // Build personality-based context
             String personalityPrompt = (String) personality.get("personality");
             StringBuilder contextBuilder = new StringBuilder();
             contextBuilder.append(personalityPrompt);
 
-            // Add conversation history for context
             if (history != null && !history.isEmpty()) {
                 contextBuilder.append("\n\nRecent conversation:\n");
                 for (Map<String, String> msg : history.subList(Math.max(0, history.size() - 6), history.size())) {
@@ -115,8 +111,7 @@ public class AIBotController {
         String lowerMessage = userMessage.toLowerCase();
         @SuppressWarnings("unchecked")
         List<String> interests = (List<String>) personality.get("interests");
-        
-        // Personality-based responses
+
         if (botName.equals("Sarah")) {
             if (lowerMessage.contains("photo") || lowerMessage.contains("picture")) {
                 return "I love photography! I actually just got back from shooting a sunrise at the mountains. There's something magical about capturing those golden hour moments. Do you enjoy taking photos too?";
@@ -149,7 +144,6 @@ public class AIBotController {
             }
         }
 
-        // Generic personality-based responses
         if (interests != null && !interests.isEmpty()) {
             String randomInterest = interests.get((int) (Math.random() * interests.size()));
             if (lowerMessage.contains("hobby") || lowerMessage.contains("interest")) {
@@ -157,7 +151,6 @@ public class AIBotController {
             }
         }
 
-        // Default responses
         String[] responses = {
             "That's really intriguing! I'd love to understand your perspective better. What's the story behind that?",
             "I find your way of thinking really engaging! What else has been on your mind lately?",
@@ -181,9 +174,8 @@ public class AIBotController {
             "I appreciate you telling me this. What's been on your mind lately?"
         };
 
-        // Simple keyword-based responses for better context
         String lowerMessage = userMessage.toLowerCase();
-        
+
         if (lowerMessage.contains("hobby") || lowerMessage.contains("interest")) {
             return "That hobby sounds really interesting! How did you first get started with it?";
         }
@@ -193,7 +185,7 @@ public class AIBotController {
         if (lowerMessage.contains("music") || lowerMessage.contains("song")) {
             return "Music is such a great way to connect with people! What genre speaks to you the most?";
         }
-        
+
         return responses[(int) (Math.random() * responses.length)];
     }
 }

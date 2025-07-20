@@ -16,7 +16,7 @@ const LoginPage = () => {
         e.preventDefault();
         setLoading(true);
         setError("");
-        
+
         try {
             await login(email, password);
         } catch (err) {

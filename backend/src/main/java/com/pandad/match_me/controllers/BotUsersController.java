@@ -26,7 +26,7 @@ public class BotUsersController {
 
         try {
             boolean savedUsers = botUsersService.createBotUsers(count);
-            
+
             if (savedUsers) {
                 return ResponseEntity.status(HttpStatus.CREATED).body(savedUsers);
             } else {

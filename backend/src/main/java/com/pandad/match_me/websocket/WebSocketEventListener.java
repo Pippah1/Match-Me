@@ -12,7 +12,7 @@ import java.util.Map;
 
 @Component
 public class WebSocketEventListener {
-    
+
     @Autowired
     private UserStatusService userStatusService;
 
@@ -20,10 +20,10 @@ public class WebSocketEventListener {
     public void handleWebSocketConnectListener(SessionConnectedEvent event) {
         StompHeaderAccessor headerAccessor = StompHeaderAccessor.wrap(event.getMessage());
         Map<String, Object> sessionAttributes = headerAccessor.getSessionAttributes();
-        
+
         if (sessionAttributes != null) {
             String userId = (String) sessionAttributes.get("userId");
-            
+
             if (userId != null) {
                 try {
                     Long userIdLong = Long.parseLong(userId);
@@ -40,10 +40,10 @@ public class WebSocketEventListener {
     public void handleWebSocketDisconnectListener(SessionDisconnectEvent event) {
         StompHeaderAccessor headerAccessor = StompHeaderAccessor.wrap(event.getMessage());
         Map<String, Object> sessionAttributes = headerAccessor.getSessionAttributes();
-        
+
         if (sessionAttributes != null) {
             String userId = (String) sessionAttributes.get("userId");
-            
+
             if (userId != null) {
                 try {
                     Long userIdLong = Long.parseLong(userId);

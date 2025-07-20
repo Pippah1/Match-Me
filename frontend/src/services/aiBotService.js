@@ -2,13 +2,13 @@ import api from './api';
 
 class AIBotService {
     constructor() {
-        // You'll need to add your OpenAI API key to the backend
+
         this.isEnabled = true;
     }
 
     async getBotResponse(userMessage, conversationHistory = []) {
         try {
-            // Call your backend endpoint that communicates with OpenAI
+
             const response = await api.post('/api/bot/chat', {
                 message: userMessage,
                 history: conversationHistory.slice(-10) // Send last 10 messages for context
@@ -17,8 +17,7 @@ class AIBotService {
             return response.data.response;
         } catch (error) {
             console.error('Error getting AI bot response:', error);
-            
-            // Fallback to predefined responses if AI service fails
+
             return this.getFallbackResponse(userMessage);
         }
     }
@@ -42,9 +41,8 @@ class AIBotService {
             "That's wonderful! It's great to meet someone with such interests."
         ];
 
-        // Simple keyword-based responses for better context
         const lowerMessage = userMessage.toLowerCase();
-        
+
         if (lowerMessage.includes('hobby') || lowerMessage.includes('interest')) {
             return "That hobby sounds really interesting! How did you first get started with it?";
         }
@@ -61,11 +59,9 @@ class AIBotService {
             return "Travel opens up so many possibilities! Where's the most memorable place you've been?";
         }
 
-        // Return random response if no keywords match
         return fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
     }
 
-    // Generate contextual responses based on conversation history
     generateContextualPrompt(userMessage, history) {
         const context = history.length > 0 
             ? `Previous conversation context: ${history.map(msg => `${msg.role}: ${msg.content}`).join('\n')}\n\n`
@@ -73,9 +69,9 @@ class AIBotService {
 
         return `${context}You are a friendly, engaging person on a dating app. You're having a conversation with someone you've matched with. 
         Respond to their message in a warm, interesting, and flirty way. Keep responses conversational and ask follow-up questions to keep the chat flowing.
-        
+
         Their message: "${userMessage}"
-        
+
         Your response:`;
     }
 }

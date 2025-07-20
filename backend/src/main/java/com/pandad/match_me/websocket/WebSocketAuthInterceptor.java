@@ -25,20 +25,20 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
     @Override
     public Message<?> preSend(@NonNull Message<?> message, @NonNull MessageChannel channel) {
         StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
-        
+
         if (accessor != null && StompCommand.CONNECT.equals(accessor.getCommand())) {
-            // Extract token from headers
+
             String authToken = accessor.getFirstNativeHeader("Authorization");
-            
+
             if (authToken != null && authToken.startsWith("Bearer ")) {
                 try {
                     String token = authToken.substring(7);
                     String email = jwtService.extractEmail(token);
-                    
+
                     if (email != null && jwtService.isTokenValid(token)) {
                         User user = userRepository.findByEmail(email);
                         if (user != null) {
-                            // Set user ID in session attributes for later use
+
                             var sessionAttributes = accessor.getSessionAttributes();
                             if (sessionAttributes != null) {
                                 sessionAttributes.put("userId", user.getId().toString());
@@ -51,7 +51,7 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
                 }
             }
         }
-        
+
         return message;
     }
 }

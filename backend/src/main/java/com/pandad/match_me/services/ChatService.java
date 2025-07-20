@@ -19,15 +19,14 @@ public class ChatService {
         if (message.getTimestamp() == null) {
             message.setTimestamp(LocalDateTime.now());
         }
-        
+
         System.out.println("ChatService: Saving message from " + message.getSenderId() + 
                           " to " + message.getReceiverId() + ": " + message.getContent());
-        
+
         Chat savedMessage = chatRepository.save(message);
-        
+
         System.out.println("ChatService: Message saved with ID " + savedMessage.getId());
-        
-        // Verify the message was actually saved by reading it back
+
         if (savedMessage.getId() != null) {
             Chat verifyMessage = chatRepository.findById(savedMessage.getId()).orElse(null);
             if (verifyMessage != null) {
@@ -36,16 +35,16 @@ public class ChatService {
                 System.err.println("ChatService: WARNING - Message save verification failed!");
             }
         }
-        
+
         return savedMessage;
     }
 
     public List<Chat> getChatHistory(Long userId1, Long userId2) {
         List<Chat> messages = chatRepository.findChatHistoryBetweenUsers(userId1, userId2);
-        
+
         System.out.println("ChatService: Retrieved " + messages.size() + " messages for conversation between " + 
                           userId1 + " and " + userId2);
-        
+
         return messages;
     }
 
