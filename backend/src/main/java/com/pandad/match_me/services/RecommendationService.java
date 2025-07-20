@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.pandad.match_me.exceptions.NoBioFoundException;
 import com.pandad.match_me.exceptions.NoPreferencesFoundException;
 import com.pandad.match_me.models.Bio;
 import com.pandad.match_me.models.Preferences;
@@ -32,7 +33,23 @@ public class RecommendationService {
         Preferences prefs = prefRepo.findByUserId(userId)
         .orElseThrow(() -> new NoPreferencesFoundException("Preferences not found"));
 
-        List<Bio> candidates = bioRepo.filterAllBios(userId, prefs.getLowestAge(), prefs.getHighestAge(), prefs.getPreferredCounty());
+        Bio userBio = bioRepo.findByUserId(userId)
+        .orElseThrow(() -> new NoBioFoundException("User bio not found"));
+
+        Double userLng = userBio.getLocation().getX();
+        Double userLat = userBio.getLocation().getY();
+
+        double distanceInMeters = prefs.getPreferredDistanceKm() * 1000;
+
+        List<Bio> candidates = bioRepo.filterAllBios(
+            userId,
+            prefs.getLowestAge(),
+            prefs.getHighestAge(),
+            userLng,
+            userLat,
+            distanceInMeters
+        );
+
         if (candidates.isEmpty()) {
             return Collections.emptyList();
         }

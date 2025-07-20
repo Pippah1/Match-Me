@@ -4,7 +4,6 @@ import { useNavigate } from "react-router";
 import api from "../../services/api";
 import { interests } from "../../variables/interests";
 import { languages } from "../../variables/languages";
-import { county } from "../../variables/county";
 import Select from "react-select";
 
 export const CreatePreferences = () => {
@@ -13,7 +12,7 @@ export const CreatePreferences = () => {
     const [highestAge, setHighestAge] = useState("");
     const [preferredLanguages, setPreferredLanguages] = useState([]);
     const [preferredInterests, setPreferredInterests] = useState([]);
-    const [preferredCounty, setPreferredCounty] = useState("");
+    const [preferredDistanceKm, setPreferredDistanceKm] = useState(0);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -83,13 +82,15 @@ export const CreatePreferences = () => {
     };
 
     const validateForm = () => {
-        if (!preferredGender || !lowestAge || !highestAge || preferredLanguages.length === 0 || preferredInterests.length === 0 || !preferredCounty) {
+        if (!preferredGender || !lowestAge || !highestAge || preferredLanguages.length === 0 || preferredInterests.length === 0 || !preferredDistanceKm) {
             setError("Please fill out all fields");
             return false;
         }
 
         const lowest = parseInt(lowestAge);
         const highest = parseInt(highestAge);
+        const distance = parseInt(preferredDistanceKm);
+
 
         if (lowest < 18) {
             setError("Minimum age must be at least 18");
@@ -108,6 +109,11 @@ export const CreatePreferences = () => {
 
         if (highest - lowest < 1) {
             setError("Age range must be at least 1 year");
+            return false;
+        }
+
+        if (distance < 1 || distance > 500) {
+            setError("Preferred distance must be between 1 and 500 km");
             return false;
         }
 
@@ -130,7 +136,7 @@ export const CreatePreferences = () => {
                 highestAge: parseInt(highestAge),
                 preferredLanguages: preferredLanguages.map(language => language.value.toUpperCase()),
                 preferredInterests: preferredInterests.map(interest => interest.value.toUpperCase()),
-                preferredCounty: preferredCounty.toUpperCase()
+                preferredDistanceKm: parseInt(preferredDistanceKm)
             };
 
             await api.post('/preferences', data);
@@ -291,21 +297,18 @@ export const CreatePreferences = () => {
                             </div>
 
                             <div className="form-group">
-                                <label htmlFor="county" className="form-label">Preferred County *</label>
-                                <select
-                                    id="county"
+                                <label htmlFor="preferredDistanceKm" className="form-label">Preferred Distance (km) *</label>
+                                <input
+                                    type="number"
+                                    id="preferredDistanceKm"
                                     className="form-input"
-                                    value={preferredCounty}
-                                    onChange={(e) => setPreferredCounty(e.target.value)}
+                                    value={preferredDistanceKm}
+                                    onChange={(e) => setPreferredDistanceKm(e.target.value)}
+                                    min="1"
+                                    max="500"
                                     disabled={loading}
-                                >
-                                    <option value="">Select preferred county</option>
-                                    {county.map((countyOption, index) => (
-                                        <option key={index} value={countyOption}>
-                                            {countyOption}
-                                        </option>
-                                    ))}
-                                </select>
+                                    placeholder="Enter preferred distance in km"
+                                />
                             </div>
 
                             {error && (
@@ -318,7 +321,7 @@ export const CreatePreferences = () => {
                                 </button>
                                 <button 
                                     type="submit" 
-                                    disabled={loading || !preferredGender || !lowestAge || !highestAge || preferredLanguages.length === 0 || preferredInterests.length === 0 || !preferredCounty}
+                                    disabled={loading || !preferredGender || !lowestAge || !highestAge || preferredLanguages.length === 0 || preferredInterests.length === 0 || !preferredDistanceKm}
                                     className="btn-icon"
                                 >
                                     {loading ? (

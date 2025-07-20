@@ -2,7 +2,6 @@ package com.pandad.match_me.models;
 
 import java.util.List;
 
-import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
 import com.pandad.match_me.models.enums.Interests;
 import com.pandad.match_me.models.enums.Languages;
@@ -45,19 +44,18 @@ public class Preferences {
     @ElementCollection
     private List<Interests> preferredInterests;
 
-    //somehow get the geographical data stuff here;
     @Column(nullable = false)
-    private County preferredCounty;
+    private Integer preferredDistanceKm;
 
     public Preferences() {}
 
-    public Preferences(Gender preferredGender, Integer lowestAge, Integer highestAge, List<Languages> preferredLanguages, List<Interests> preferredInterests, County preferredCounty) {
+    public Preferences(Gender preferredGender, Integer lowestAge, Integer highestAge, List<Languages> preferredLanguages, List<Interests> preferredInterests, Integer preferredDistanceKm) {
         this.preferredGender = preferredGender;
         this.lowestAge = lowestAge;
         this.highestAge = highestAge;
         this.preferredLanguages = preferredLanguages;
         this.preferredInterests = preferredInterests;
-        this.preferredCounty = preferredCounty;
+        this.preferredDistanceKm = preferredDistanceKm;
     }
 
     @OneToOne
@@ -120,12 +118,12 @@ public class Preferences {
         this.preferredInterests = preferredInterests;
     }
 
-    public County getPreferredCounty() {
-        return preferredCounty;
+    public Integer getPreferredDistanceKm() {
+        return preferredDistanceKm;
     }
 
-    public void setPreferredCounty(County preferredCounty) {
-        this.preferredCounty = preferredCounty;
+    public void setPreferredDistanceKm(Integer preferredDistanceKm) {
+        this.preferredDistanceKm = preferredDistanceKm;
     }
 }
 

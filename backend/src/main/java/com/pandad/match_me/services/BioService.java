@@ -2,6 +2,10 @@ package com.pandad.match_me.services;
 
 import java.util.Optional;
 
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.Point;
+import org.locationtech.jts.geom.PrecisionModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +28,7 @@ public class BioService {
     private UserRepository userRepo;
     
     public boolean createBioForUser(Long id, BioRequestDTO requestBio) {
-        User user = userRepo.findById(id)
+    User user = userRepo.findById(id)
         .orElseThrow(() -> new NoUserFoundException("User not found"));
 
         Bio bio = new Bio();
@@ -34,6 +38,9 @@ public class BioService {
         bio.setLanguages(requestBio.getLanguages());
         bio.setInterests(requestBio.getInterests());
         bio.setCounty(requestBio.getCounty());
+
+        Point countyPoint = requestBio.getCounty().getPoint();
+        bio.setLocation(countyPoint);
 
         bioRepo.save(bio);
         return true;

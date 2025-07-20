@@ -2,7 +2,6 @@ package com.pandad.match_me.dto;
 
 import java.util.List;
 
-import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
 import com.pandad.match_me.models.enums.Interests;
 import com.pandad.match_me.models.enums.Languages;
@@ -14,15 +13,15 @@ public class PreferencesResponseDTO {
     private Integer highestAge;
     private List<Languages> preferredLanguages;
     private List<Interests> preferredInterests;
-    private County preferredCounty;
+    private Integer preferredDistanceKm;
 
-    public PreferencesResponseDTO(Gender preferredGender, Integer lowestAge, Integer highestAge, List<Languages> preferredLanguages, List<Interests> preferredInterests, County preferredCounty) {
+    public PreferencesResponseDTO(Gender preferredGender, Integer lowestAge, Integer highestAge, List<Languages> preferredLanguages, List<Interests> preferredInterests, Integer preferredDistanceKm) {
         this.preferredGender = preferredGender;
         this.lowestAge = lowestAge;
         this.highestAge = highestAge;
         this.preferredLanguages = preferredLanguages;
         this.preferredInterests = preferredInterests;
-        this.preferredCounty = preferredCounty;
+        this.preferredDistanceKm = preferredDistanceKm;
     }
 
     public Gender getPreferredGender() {
@@ -65,11 +64,11 @@ public class PreferencesResponseDTO {
         this.preferredInterests = preferredInterests;
     }
 
-    public County getPreferredCounty() {
-        return preferredCounty;
+    public Integer getPreferredDistanceKm() {
+        return preferredDistanceKm;
     }
 
-    public void setPreferredCounty(County preferredCounty) {
-        this.preferredCounty = preferredCounty;
+    public void setPreferredDistanceKm(Integer preferredDistanceKm) {
+        this.preferredDistanceKm = preferredDistanceKm;
     }
 }

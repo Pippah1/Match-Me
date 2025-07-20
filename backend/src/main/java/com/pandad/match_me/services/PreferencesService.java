@@ -33,7 +33,7 @@ public class PreferencesService {
         prefs.setHighestAge(preferences.getHighestAge());
         prefs.setPreferredLanguages(preferences.getPreferredLanguages());
         prefs.setPreferredInterests(preferences.getPreferredInterests());
-        prefs.setPreferredCounty(preferences.getPreferredCounty());
+        prefs.setPreferredDistanceKm(preferences.getPreferredDistanceKm());
 
         prefRepo.save(prefs);
         return true;
@@ -49,7 +49,7 @@ public class PreferencesService {
             prefs.getHighestAge(),
             prefs.getPreferredLanguages(),
             prefs.getPreferredInterests(),
-            prefs.getPreferredCounty()
+            prefs.getPreferredDistanceKm()
         );
     }
 }

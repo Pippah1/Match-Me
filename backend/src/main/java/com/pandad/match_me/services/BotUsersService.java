@@ -92,7 +92,10 @@ public class BotUsersService {
                 List<Interests> putInterests = new ArrayList<>(randomInterests);
                 botBio.setInterests(putInterests);
 
-                botBio.setCounty(County.values()[faker.random().nextInt(County.values().length)]);
+                County randomCounty = County.values()[faker.random().nextInt(County.values().length)];
+                botBio.setCounty(randomCounty);
+
+                botBio.setLocation(randomCounty.getPoint());
 
                 bioRepo.save(botBio);
             }

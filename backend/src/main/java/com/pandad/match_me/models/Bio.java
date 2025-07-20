@@ -2,6 +2,8 @@ package com.pandad.match_me.models;
 
 import java.util.List;
 
+import org.locationtech.jts.geom.Point;
+
 import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
 import com.pandad.match_me.models.enums.Interests;
@@ -48,14 +50,18 @@ public class Bio {
     @Enumerated(EnumType.STRING)
     private County county;
 
+    @Column(columnDefinition = "geography(Point,4326)")
+    private Point location;
+
     public Bio() {}
 
-    public Bio(Gender gender, Integer age, List<Languages> languages, List<Interests> interests, County county) {
+    public Bio(Gender gender, Integer age, List<Languages> languages, List<Interests> interests, County county, Point location) {
         this.gender = gender;
         this.age = age;
         this.languages = languages;
         this.interests = interests;
         this.county = county;
+        this.location = location;
     }
 
     @OneToOne
@@ -116,5 +122,13 @@ public class Bio {
 
     public void setCounty(County county) {
         this.county = county;
+    }
+
+    public Point getLocation() {
+        return location;
+    }
+
+    public void setLocation(Point location) {
+        this.location = location;
     }
 }

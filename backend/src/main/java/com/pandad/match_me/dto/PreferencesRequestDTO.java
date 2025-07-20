@@ -2,7 +2,6 @@ package com.pandad.match_me.dto;
 
 import java.util.List;
 
-import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
 import com.pandad.match_me.models.enums.Interests;
 import com.pandad.match_me.models.enums.Languages;
@@ -35,8 +34,9 @@ public class PreferencesRequestDTO {
     @Size(min = 1, message = "At least one preferred interest is required")
     private List<Interests> preferredInterests;
 
-    @NotNull(message = "Preferred county is required")
-    private County preferredCounty;
+    @NotNull(message = "Preferred distance is required")
+    @Min(value = 1, message = "Preferred distance must be at least 1 km")
+    private Integer preferredDistanceKm;
 
     public PreferencesRequestDTO() {}
 
@@ -80,11 +80,11 @@ public class PreferencesRequestDTO {
         this.preferredInterests = preferredInterests;
     }
 
-    public County getPreferredCounty() {
-        return preferredCounty;
+    public Integer getPreferredDistanceKm() {
+        return preferredDistanceKm;
     }
 
-    public void setPreferredCounty(County preferredCounty) {
-        this.preferredCounty = preferredCounty;
+    public void setPreferredDistanceKm(Integer preferredDistanceKm) {
+        this.preferredDistanceKm = preferredDistanceKm;
     }
 }
