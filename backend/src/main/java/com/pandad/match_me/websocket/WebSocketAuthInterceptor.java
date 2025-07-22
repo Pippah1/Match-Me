@@ -3,6 +3,7 @@ package com.pandad.match_me.websocket;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.repositories.UserRepository;
 import com.pandad.match_me.services.JwtService;
+import com.pandad.match_me.websocket.StompPrincipal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
 import org.springframework.messaging.Message;
@@ -25,30 +26,26 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
     @Override
     public Message<?> preSend(@NonNull Message<?> message, @NonNull MessageChannel channel) {
         StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
-
         if (accessor != null && StompCommand.CONNECT.equals(accessor.getCommand())) {
-
-            String authToken = accessor.getFirstNativeHeader("Authorization");
-
-            if (authToken != null && authToken.startsWith("Bearer ")) {
+            // Authenticate using JWT from STOMP CONNECT headers
+            String authHeader = accessor.getFirstNativeHeader("Authorization");
+            if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                String token = authHeader.substring(7);
                 try {
-                    String token = authToken.substring(7);
                     String email = jwtService.extractEmail(token);
-
                     if (email != null && jwtService.isTokenValid(token)) {
                         User user = userRepository.findByEmail(email);
                         if (user != null) {
-
-                            var sessionAttributes = accessor.getSessionAttributes();
-                            if (sessionAttributes != null) {
-                                sessionAttributes.put("userId", user.getId().toString());
-                                System.out.println("WebSocket connection authenticated for user: " + user.getId());
-                            }
+                            String userId = user.getId().toString();
+                            accessor.setUser(new StompPrincipal(userId));
+                            System.out.println("WebSocket STOMP authenticated for user: " + userId);
                         }
                     }
                 } catch (Exception e) {
                     System.err.println("WebSocket authentication failed: " + e.getMessage());
                 }
+            } else {
+                System.err.println("No Bearer token found in STOMP CONNECT headers");
             }
         }
 

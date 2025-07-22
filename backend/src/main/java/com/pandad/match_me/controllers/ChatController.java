@@ -65,32 +65,55 @@ public class ChatController {
 
     @MessageMapping("/chat")
     public void processMessage(@Payload Chat message, Authentication auth) {
+        try {
+            Long senderId = getAuthenticatedUserId(auth);
+            message.setSenderId(senderId);
 
-        Long senderId = getAuthenticatedUserId(auth);
-
-        message.setSenderId(senderId);
-
-        Chat savedMessage = new Chat();
-        savedMessage.setSenderId(message.getSenderId());
-        savedMessage.setReceiverId(message.getReceiverId());
-        savedMessage.setContent(message.getContent());
-        savedMessage.setTimestamp(LocalDateTime.now());
-        chatRepo.save(savedMessage);
-
-        messagingTemplate.convertAndSendToUser(
-                message.getReceiverId().toString(),
-                "/queue/messages",
-                message
-        );
+            // Create and save the message to database
+            Chat savedMessage = new Chat();
+            savedMessage.setSenderId(message.getSenderId());
+            savedMessage.setReceiverId(message.getReceiverId());
+            savedMessage.setContent(message.getContent());
+            savedMessage.setTimestamp(LocalDateTime.now());
+            savedMessage.setRead(false); // New messages are unread by default
+            
+            Chat dbMessage = chatRepo.save(savedMessage);
+            
+            // Send the saved message via user-destination queue
+            messagingTemplate.convertAndSendToUser(
+                    message.getReceiverId().toString(),
+                    "/queue/messages",
+                    dbMessage
+            );
+            // Also broadcast to a public topic for the receiver
+            messagingTemplate.convertAndSend(
+                    "/topic/messages/" + message.getReceiverId(),
+                    dbMessage
+            );
+            
+            System.out.println("Message sent from " + senderId + " to " + message.getReceiverId() + ": " + message.getContent());
+            
+        } catch (Exception e) {
+            System.err.println("Error processing WebSocket message: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     @MessageMapping("/typing")
     public void typing(@Payload TypingIndicator indicator) {
-        messagingTemplate.convertAndSendToUser(
-                indicator.getReceiverId().toString(),
-                "/queue/typing",
-                indicator
-        );
+        try {
+            // Send typing indicator via user-destination queue
+            messagingTemplate.convertAndSendToUser(
+                    indicator.getReceiverId().toString(),
+                    "/queue/typing",
+                    indicator
+            );
+            System.out.println("Typing indicator: User " + indicator.getSenderId() +
+                             " is " + (indicator.getTyping() ? "typing" : "stopped typing") +
+                             " to user " + indicator.getReceiverId());
+        } catch (Exception e) {
+            System.err.println("Error sending typing indicator: " + e.getMessage());
+        }
     }
 
     @GetMapping("/chat/{userId}")
