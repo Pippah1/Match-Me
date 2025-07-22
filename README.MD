@@ -79,7 +79,7 @@ cd backend
 Tip: You can also use the included script:
 ```powershell
 .\start_backend_simple.ps1
-```
+``` 
 
 ---
 
