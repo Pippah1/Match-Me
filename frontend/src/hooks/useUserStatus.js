@@ -15,7 +15,6 @@ export const useUserStatus = (userId) => {
                 const response = await api.get(`/user-status/${userId}`);
                 setIsOnline(response.data.isOnline);
                 setLastSeen(response.data.lastSeen);
-                console.log(`Initial status for user ${userId}: ${response.data.isOnline ? 'ONLINE' : 'OFFLINE'}`);
             } catch (error) {
                 console.error('Error fetching user status:', error);
             } finally {
@@ -25,12 +24,8 @@ export const useUserStatus = (userId) => {
 
         fetchUserStatus();
 
-        // Subscribe to status updates for this specific user and global updates
         const unsubscribe = webSocketService.subscribe('status', (statusUpdate) => {
-            console.log('Received status update:', statusUpdate);
-            
             if (statusUpdate.userId === parseInt(userId)) {
-                console.log(`Status update for user ${userId}: ${statusUpdate.isOnline ? 'ONLINE' : 'OFFLINE'}`);
                 setIsOnline(statusUpdate.isOnline);
                 setLastSeen(statusUpdate.lastSeen);
             }

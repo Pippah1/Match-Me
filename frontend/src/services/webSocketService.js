@@ -13,80 +13,55 @@ class WebSocketService {
     }
 
     connect(userId) {
-        if (this.stompClient && this.stompClient.connected && this.userId === userId) {
-            return Promise.resolve();
-        }
-
-        // Disconnect existing connection if connecting with different userId
-        if (this.stompClient && this.userId !== userId) {
-            this.disconnect();
+        if (this.stompClient && this.stompClient.connected) {
+            return;
         }
 
         this.userId = userId;
 
-        return new Promise((resolve, reject) => {
-            try {
-                const socket = new SockJS('http://localhost:8081/ws');
-                this.stompClient = Stomp.over(socket);
+        try {
+            const socket = new SockJS('http://localhost:8081/ws');
+            this.stompClient = Stomp.over(socket);
 
-                // Disable debug logging
-                this.stompClient.debug = () => {};
+            this.stompClient.debug = null;
 
-                const token = localStorage.getItem('token');
-                const headers = {};
-                if (token) {
-                    headers['Authorization'] = `Bearer ${token}`;
-                }
-
-                this.stompClient.connect(
-                    headers,
-                    (frame) => {
-                        console.log('WebSocket connected:', frame);
-                        this.isConnected = true;
-                        this.reconnectAttempts = 0;
-
-                        // Subscribe to message queue
-                        this.stompClient.subscribe(`/user/queue/messages`, (message) => {
-                            const data = JSON.parse(message.body);
-                            console.log('Received message via WebSocket:', data);
-                            this.notifySubscribers('message', data);
-                        });
-
-                        // Subscribe to typing indicators
-                        this.stompClient.subscribe(`/user/queue/typing`, (message) => {
-                            const data = JSON.parse(message.body);
-                            console.log('Received typing indicator via WebSocket:', data);
-                            this.notifySubscribers('typing', data);
-                        });
-
-                        // Subscribe to status updates
-                        this.stompClient.subscribe(`/topic/status/${userId}`, (message) => {
-                            const data = JSON.parse(message.body);
-                            console.log('Received status update via WebSocket:', data);
-                            this.notifySubscribers('status', data);
-                        });
-
-                        // Subscribe to global status broadcasts
-                        this.stompClient.subscribe(`/topic/status`, (message) => {
-                            const data = JSON.parse(message.body);
-                            console.log('Received global status update via WebSocket:', data);
-                            this.notifySubscribers('status', data);
-                        });
-
-                        resolve();
-                    },
-                    (error) => {
-                        console.error('WebSocket error:', error);
-                        this.isConnected = false;
-                        this.attemptReconnect(userId);
-                        reject(error);
-                    }
-                );
-            } catch (error) {
-                console.error('Error connecting to WebSocket:', error);
-                reject(error);
+            const token = localStorage.getItem('token');
+            const headers = {};
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
             }
-        });
+
+            this.stompClient.connect(
+                headers,
+                (frame) => {
+                    console.log('WebSocket connected:', frame);
+                    this.isConnected = true;
+                    this.reconnectAttempts = 0;
+
+                    this.stompClient.subscribe(`/user/${userId}/queue/messages`, (message) => {
+                        const data = JSON.parse(message.body);
+                        this.notifySubscribers('message', data);
+                    });
+
+                    this.stompClient.subscribe(`/user/${userId}/queue/typing`, (message) => {
+                        const data = JSON.parse(message.body);
+                        this.notifySubscribers('typing', data);
+                    });
+
+                    this.stompClient.subscribe(`/topic/status/${userId}`, (message) => {
+                        const data = JSON.parse(message.body);
+                        this.notifySubscribers('status', data);
+                    });
+                },
+                (error) => {
+                    console.error('WebSocket error:', error);
+                    this.isConnected = false;
+                    this.attemptReconnect(userId);
+                }
+            );
+        } catch (error) {
+            console.error('Error connecting to WebSocket:', error);
+        }
     }
 
     disconnect() {
