@@ -261,7 +261,6 @@ function Header() {
               <span className="notification-badge">{totalUnread}</span>
             )}
           </Link>
-        {user?.username === "admin" && (
           <Link 
             to="/create-bots" 
             className={`nav-link ${isActivePage('/create-bots') ? 'active' : ''}`}
@@ -269,8 +268,6 @@ function Header() {
           >
             Create Bots
           </Link>
-        )}
-
         </nav>
 
         <div className="header-buttons">
