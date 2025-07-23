@@ -4,6 +4,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.pandad.match_me.models.Chat;
@@ -39,11 +43,9 @@ public class ChatService {
         return savedMessage;
     }
 
-    public List<Chat> getChatHistory(Long userId1, Long userId2) {
-        List<Chat> messages = chatRepository.findChatHistoryBetweenUsers(userId1, userId2);
-
-        System.out.println("ChatService: Retrieved " + messages.size() + " messages for conversation between " + 
-                          userId1 + " and " + userId2);
+    public Page<Chat> getChatHistory(Long userId1, Long userId2, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("timestamp").descending());
+        Page<Chat> messages = chatRepository.findChatHistoryBetweenUsers(userId1, userId2, pageable);
 
         return messages;
     }

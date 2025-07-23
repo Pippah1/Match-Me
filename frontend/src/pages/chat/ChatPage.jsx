@@ -23,6 +23,10 @@ const ChatPage = () => {
     const { isOnline } = useUserStatus(userId);
     const { markMessagesAsRead } = useUnreadMessages();
 
+    const [currentPage, setCurrentPage] = useState(0);
+    const [totalPages, setTotalPages] = useState(1);
+    const [loadingMore, setLoadingMore] = useState(false);
+
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     };
@@ -127,7 +131,7 @@ const ChatPage = () => {
     };
 
     useEffect(() => {
-        const fetchData = async () => {
+        const fetchData = async (page = 0, size = 20) => {
             try {
                 setLoading(true);
 
@@ -140,13 +144,16 @@ const ChatPage = () => {
                 setOtherUser(otherUserData);
 
                 
-                const chatRes = await api.get(`/chat/${userId}`);
+                const chatRes = await api.get(`/chat/${userId}?page=${page}&size=${size}`);
                 
-                setMessages(chatRes.data);
+                setMessages(chatRes.data.content);
 
                 markMessagesAsRead(userId);
 
                 console.log('Is bot user?', otherUserData?.username?.includes('_bot_'));
+
+                setCurrentPage(page);
+                setTotalPages(chatRes.data.totalPages);
 
             } catch (error) {
                 console.error('Error fetching chat data:', error);
@@ -170,6 +177,24 @@ const ChatPage = () => {
             navigate('/connections');
         }
     }, [userId, navigate]);
+
+    const loadMoreMessages = async () => {
+        if (currentPage + 1 >= totalPages) return;
+
+        setLoadingMore(true);
+        try {
+            const nextPage = currentPage + 1;
+            const res = await api.get(`/chat/${userId}?page=${nextPage}&size=20`);
+
+            // Prepend older messages at the top of the list:
+            setMessages(prevMessages => [...res.data.content, ...prevMessages]);
+            setCurrentPage(nextPage);
+        } catch (error) {
+            console.error('Failed to load more messages', error);
+        } finally {
+            setLoadingMore(false);
+        }
+    };
 
     useEffect(() => {
         if (!currentUser) return;
@@ -314,6 +339,12 @@ const ChatPage = () => {
 
                         <div ref={messagesEndRef} />
                     </div>
+
+                    {currentPage + 1 < totalPages && (
+                        <button onClick={loadMoreMessages} disabled={loadingMore}>
+                            {loadingMore ? 'Loading...' : 'Load older messages'}
+                        </button>
+                    )}
 
                     <form onSubmit={sendMessage} className="chat-input-form">
                         <input
