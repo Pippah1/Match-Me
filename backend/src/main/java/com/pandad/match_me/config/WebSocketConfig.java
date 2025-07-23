@@ -1,7 +1,6 @@
 package com.pandad.match_me.config;
 
 import com.pandad.match_me.websocket.WebSocketAuthInterceptor;
-import com.pandad.match_me.websocket.WebSocketHandshakeInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.lang.NonNull;

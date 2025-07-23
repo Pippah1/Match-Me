@@ -3,7 +3,6 @@ package com.pandad.match_me.websocket;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.repositories.UserRepository;
 import com.pandad.match_me.services.JwtService;
-import com.pandad.match_me.websocket.StompPrincipal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
 import org.springframework.messaging.Message;

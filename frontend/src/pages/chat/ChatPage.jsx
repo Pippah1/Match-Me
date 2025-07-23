@@ -31,6 +31,13 @@ const ChatPage = () => {
         scrollToBottom();
     }, [messages, isTyping]);
 
+    useEffect(() => {
+        if (currentUser) {
+            console.log("Connecting WebSocket with userId:", currentUser.id);
+            webSocketService.connect(currentUser.id);
+        }
+    }, [currentUser]);
+
     const simulateBotResponse = async () => {
 
         if (!otherUser?.username?.includes('_bot_')) return;
@@ -52,14 +59,11 @@ const ChatPage = () => {
             setTimeout(async () => {
                 try {
 
-                    console.log('🧠 Requesting LLM response...');
                     const aiResponseData = await aiBotService.getBotResponse(
                         lastUserMessage?.content || "Hello!",
                         conversationHistory,
-                        otherUser?.username || '' // Pass bot username for personality
+                        otherUser?.username || '' 
                     );
-
-                    console.log('✅ Received LLM response:', aiResponseData);
 
                     const responseText = typeof aiResponseData === 'string' ? aiResponseData : aiResponseData.response;
 
@@ -75,7 +79,7 @@ const ChatPage = () => {
                     saveBotMessage(botMessage);
 
                     if (aiResponseData.hasFollowUp && aiResponseData.followUp) {
-                        console.log('📨 Sending follow-up response...');
+
                         setTimeout(() => {
                             const followUpMessage = {
                                 senderId: parseInt(userId),
@@ -86,7 +90,7 @@ const ChatPage = () => {
 
                             setMessages(prev => [...prev, followUpMessage]);
                             saveBotMessage(followUpMessage);
-                        }, 1500); // 1.5 second delay for follow-up
+                        }, 1500);
                     }
 
                 } catch (error) {
@@ -127,22 +131,17 @@ const ChatPage = () => {
             try {
                 setLoading(true);
 
-                console.log('Attempting to load chat for userId:', userId);
-
-                console.log('Fetching current user...');
                 const currentUserRes = await api.get('/me');
-                console.log('Current user data:', currentUserRes.data);
                 setCurrentUser(currentUserRes.data);
 
-                console.log('Fetching other user info for userId:', userId);
                 const otherUserRes = await api.get(`/users/${userId}`);
                 const otherUserData = otherUserRes.data;
-                console.log('Other user data:', otherUserData);
+                
                 setOtherUser(otherUserData);
 
-                console.log('Fetching chat history...');
+                
                 const chatRes = await api.get(`/chat/${userId}`);
-                console.log('Chat history:', chatRes.data);
+                
                 setMessages(chatRes.data);
 
                 markMessagesAsRead(userId);
