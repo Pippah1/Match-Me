@@ -135,6 +135,9 @@ class WebSocketService {
 
     sendMessage(receiverId, content) {
         if (this.stompClient && this.stompClient.connected) {
+
+            console.log("helloooooo")
+
             const message = {
                 receiverId: receiverId,
                 content: content,
@@ -146,6 +149,9 @@ class WebSocketService {
 
     sendTypingIndicator(receiverId, isTyping) {
         if (this.stompClient && this.stompClient.connected) {
+
+            console.log("byeeeeeeeee")
+
             const indicator = {
                 senderId: this.userId,
                 receiverId: receiverId,

@@ -240,6 +240,14 @@ const ChatPage = () => {
         return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     };
 
+    const handleInputChange = (e) => {
+        setNewMessage(e.target.value);
+
+        if (currentUser && userId) {
+            webSocketService.sendTypingIndicator(parseInt(userId), true);
+        }
+    };
+
     if (loading) {
         return (
             <div className="app-container">
@@ -311,7 +319,7 @@ const ChatPage = () => {
                         <input
                             type="text"
                             value={newMessage}
-                            onChange={(e) => setNewMessage(e.target.value)}
+                            onChange={handleInputChange}
                             placeholder="Type a message..."
                             className="chat-input"
                         />
