@@ -1,75 +1,66 @@
 import SockJS from 'sockjs-client';
-import { Stomp } from '@stomp/stompjs';
+import { Client } from '@stomp/stompjs';
 
 class WebSocketService {
     constructor() {
-        this.stompClient = null;
-        this.reconnectAttempts = 0;
-        this.maxReconnectAttempts = 5;
-        this.reconnectInterval = 5000;
+        this.client = null;
         this.subscribers = new Map();
         this.userId = null;
-        this.isConnected = false;
     }
 
     connect(userId) {
-        if (this.stompClient && this.stompClient.connected) {
+        if (this.client && this.client.active) {
+            console.log("Already connected");
             return;
         }
 
         this.userId = userId;
 
-        try {
-            const socket = new SockJS('http://localhost:8081/ws');
-            this.stompClient = Stomp.over(socket);
-
-            this.stompClient.debug = null;
-
-            const token = localStorage.getItem('token');
-            const headers = {};
-            if (token) {
-                headers['Authorization'] = `Bearer ${token}`;
+        this.client = new Client({
+            webSocketFactory: () => new SockJS('http://localhost:8081/ws'),
+            reconnectDelay: 5000, // built-in auto-reconnect
+            debug: (str) => console.log(str),
+            connectHeaders: {
+                Authorization: `Bearer ${localStorage.getItem('token') || ''}`
+            },
+            onConnect: (frame) => {
+                console.log('WebSocket connected:', frame);
+                this.subscribeToTopics(userId);
+            },
+            onStompError: (frame) => {
+                console.error('STOMP error:', frame);
+            },
+            onWebSocketError: (event) => {
+                console.error('WebSocket error:', event);
             }
+        });
 
-            this.stompClient.connect(
-                headers,
-                (frame) => {
-                    console.log('WebSocket connected:', frame);
-                    this.isConnected = true;
-                    this.reconnectAttempts = 0;
+        this.client.activate();
+    }
 
-                    this.stompClient.subscribe(`/user/${userId}/queue/messages`, (message) => {
-                        const data = JSON.parse(message.body);
-                        this.notifySubscribers('message', data);
-                    });
+    subscribeToTopics(userId) {
+        this.client.subscribe(`/user/${userId}/queue/messages`, (message) => {
+            
+            const data = JSON.parse(message.body);
+            this.notifySubscribers('message', data);
+        });
 
-                    this.stompClient.subscribe(`/user/${userId}/queue/typing`, (message) => {
-                        const data = JSON.parse(message.body);
-                        this.notifySubscribers('typing', data);
-                    });
+        this.client.subscribe(`/user/${userId}/queue/typing`, (message) => {
+            const data = JSON.parse(message.body);
+            this.notifySubscribers('typing', data);
+        });
 
-                    this.stompClient.subscribe(`/topic/status/${userId}`, (message) => {
-                        const data = JSON.parse(message.body);
-                        this.notifySubscribers('status', data);
-                    });
-                },
-                (error) => {
-                    console.error('WebSocket error:', error);
-                    this.isConnected = false;
-                    this.attemptReconnect(userId);
-                }
-            );
-        } catch (error) {
-            console.error('Error connecting to WebSocket:', error);
-        }
+        this.client.subscribe(`/topic/status/${userId}`, (message) => {
+            const data = JSON.parse(message.body);
+            this.notifySubscribers('status', data);
+        });
     }
 
     disconnect() {
-        if (this.stompClient) {
-            this.stompClient.disconnect();
-            this.stompClient = null;
+        if (this.client) {
+            this.client.deactivate();
+            this.client = null;
         }
-        this.isConnected = false;
         this.userId = null;
         this.subscribers.clear();
     }
@@ -98,35 +89,26 @@ class WebSocketService {
         }
     }
 
-    attemptReconnect(userId) {
-        if (this.reconnectAttempts < this.maxReconnectAttempts) {
-            this.reconnectAttempts++;
-            setTimeout(() => {
-                console.log(`Attempting to reconnect WebSocket (${this.reconnectAttempts}/${this.maxReconnectAttempts})`);
-                this.connect(userId);
-            }, this.reconnectInterval);
-        }
-    }
-
     sendMessage(receiverId, content) {
-        if (this.stompClient && this.stompClient.connected) {
+        if (this.client && this.client.connected) {
+            console.log("now is good?")
             const message = {
                 receiverId: receiverId,
                 content: content,
                 timestamp: new Date().toISOString()
             };
-            this.stompClient.send('/app/chat', {}, JSON.stringify(message));
+            this.client.publish({ destination: '/app/chat', body: JSON.stringify(message) });
         }
     }
 
     sendTypingIndicator(receiverId, isTyping) {
-        if (this.stompClient && this.stompClient.connected) {
+        if (this.client && this.client.connected) {
             const indicator = {
                 senderId: this.userId,
                 receiverId: receiverId,
                 typing: isTyping
             };
-            this.stompClient.send('/app/typing', {}, JSON.stringify(indicator));
+            this.client.publish({ destination: '/app/typing', body: JSON.stringify(indicator) });
         }
     }
 }

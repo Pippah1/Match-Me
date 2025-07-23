@@ -1,5 +1,6 @@
 package com.pandad.match_me.controllers;
 
+import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -64,9 +65,12 @@ public class ChatController {
     }
 
     @MessageMapping("/chat")
-    public void processMessage(@Payload Chat message, Authentication auth) {
+    public void processMessage(@Payload Chat message, Principal principal) {
         try {
-            Long senderId = getAuthenticatedUserId(auth);
+            System.out.println(principal);
+            System.out.println(principal.getName());
+
+            Long senderId = Long.parseLong(principal.getName());
             message.setSenderId(senderId);
 
             // Create and save the message to database
@@ -224,4 +228,4 @@ public class ChatController {
                     .body("Error getting bot info: " + e.getMessage());
         }
     }
-}
+} 
