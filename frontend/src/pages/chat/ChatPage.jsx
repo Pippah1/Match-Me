@@ -147,6 +147,7 @@ const ChatPage = () => {
                 const chatRes = await api.get(`/chat/${userId}?page=${page}&size=${size}`);
                 
                 setMessages(chatRes.data.content);
+                console.log(chatRes.data)
 
                 markMessagesAsRead(userId);
 
@@ -261,8 +262,18 @@ const ChatPage = () => {
     };
 
     const formatTime = (timestamp) => {
-        const date = new Date(timestamp);
-        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const date = new Date(timestamp);
+        
+      const options = {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      };
+      
+      return date.toLocaleString(undefined, options);
     };
 
     const handleInputChange = (e) => {
