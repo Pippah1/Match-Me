@@ -38,7 +38,7 @@ git clone https://github.com/YOUR_ORG/match-me.git
 cd match-me
 ```
 
---- 
+---
 
 ## 3. Setup the Database (PostgreSQL + PostGIS)
 We use Docker to spin up a Postgres database with PostGIS. Run:
