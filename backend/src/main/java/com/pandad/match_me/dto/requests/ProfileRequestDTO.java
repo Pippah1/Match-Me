@@ -1,13 +1,13 @@
-package com.pandad.match_me.dto;
+package com.pandad.match_me.dto.requests;
 
 import jakarta.validation.constraints.NotBlank;
 
-public class ProfileDTO {
+public class ProfileRequestDTO {
 
     @NotBlank(message = "About me is required")
     private String aboutMe;
 
-    public ProfileDTO() {}
+    public ProfileRequestDTO() {}
 
     public String getAboutMe() {
         return aboutMe;

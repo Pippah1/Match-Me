@@ -18,14 +18,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.pandad.match_me.dto.TypingIndicator;
 import com.pandad.match_me.models.Chat;
+import com.pandad.match_me.models.Profile;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.repositories.ChatRepository;
+import com.pandad.match_me.repositories.ProfileRepository;
 import com.pandad.match_me.repositories.UserRepository;
 import com.pandad.match_me.services.ChatService;
+import com.pandad.match_me.utils.SecurityUtils;
 
 @RestController
 public class ChatController {
@@ -42,28 +44,10 @@ public class ChatController {
     private UserRepository userRepository;
 
     @Autowired
+    private ProfileRepository profileRepository;
+
+    @Autowired
     private ChatService chatService;
-
-    private Long getAuthenticatedUserId(Authentication auth) { 
-        System.out.println("ChatController - Authentication object: " + auth);
-        System.out.println("ChatController - Is authenticated: " + (auth != null ? auth.isAuthenticated() : "auth is null"));
-        System.out.println("ChatController - Principal: " + (auth != null ? auth.getPrincipal() : "auth is null"));
-
-        if (auth == null || !auth.isAuthenticated()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not authenticated");
-        }
-
-        Object principal = auth.getPrincipal();
-
-        if (principal instanceof User) {
-            User authenticatedUser = (User) principal;
-            System.out.println("ChatController - Authenticated user ID: " + authenticatedUser.getId());
-            return authenticatedUser.getId();
-        }
-
-        System.out.println("ChatController - Principal class: " + principal.getClass().getName());
-        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid authentication principal");
-    }
 
     @MessageMapping("/chat")
     public void processMessage(@Payload Chat message, Principal principal) {
@@ -74,23 +58,21 @@ public class ChatController {
             Long senderId = Long.parseLong(principal.getName());
             message.setSenderId(senderId);
 
-            // Create and save the message to database
             Chat savedMessage = new Chat();
             savedMessage.setSenderId(message.getSenderId());
             savedMessage.setReceiverId(message.getReceiverId());
             savedMessage.setContent(message.getContent());
             savedMessage.setTimestamp(LocalDateTime.now());
-            savedMessage.setRead(false); // New messages are unread by default
+            savedMessage.setRead(false);
             
             Chat dbMessage = chatRepo.save(savedMessage);
             
-            // Send the saved message via user-destination queue
             messagingTemplate.convertAndSendToUser(
                     message.getReceiverId().toString(),
                     "/queue/messages",
                     dbMessage
             );
-            // Also broadcast to a public topic for the receiver
+
             messagingTemplate.convertAndSend(
                     "/topic/messages/" + message.getReceiverId(),
                     dbMessage
@@ -107,7 +89,7 @@ public class ChatController {
     @MessageMapping("/typing")
     public void typing(@Payload TypingIndicator indicator) {
         try {
-            // Send typing indicator via user-destination queue
+            
             messagingTemplate.convertAndSendToUser(
                     indicator.getReceiverId().toString(),
                     "/queue/typing",
@@ -128,7 +110,7 @@ public class ChatController {
         @RequestParam(defaultValue = "20") int size,
         Authentication auth) {
 
-        Long currentUserId = getAuthenticatedUserId(auth);
+        Long currentUserId = SecurityUtils.getAuthenticatedUserId(auth);
 
         System.out.println("Getting chat history between users: " + currentUserId + " and " + userId);
 
@@ -147,7 +129,7 @@ public class ChatController {
     @PostMapping("/chat/save")
     public ResponseEntity<?> saveMessage(@RequestBody Chat message, Authentication auth) {
         try {
-            Long authenticatedUserId = getAuthenticatedUserId(auth);
+            Long authenticatedUserId = SecurityUtils.getAuthenticatedUserId(auth);
 
             System.out.println("Saving message from " + message.getSenderId() + " to " + message.getReceiverId());
             System.out.println("Authenticated user: " + authenticatedUserId);
@@ -167,7 +149,7 @@ public class ChatController {
             }
 
             message.setTimestamp(LocalDateTime.now());
-            message.setRead(false); // New messages are unread by default
+            message.setRead(false);
             Chat savedMessage = chatService.saveMessage(message);
             System.out.println("User message saved with ID: " + savedMessage.getId());
 
@@ -186,7 +168,7 @@ public class ChatController {
     @PostMapping("/chat/save-bot")
     public ResponseEntity<?> saveBotMessage(@RequestBody Chat message, Authentication auth) {
         try {
-            Long authenticatedUserId = getAuthenticatedUserId(auth);
+            Long authenticatedUserId = SecurityUtils.getAuthenticatedUserId(auth);
 
             System.out.println("Saving bot message - bot: " + message.getSenderId() + " to user: " + message.getReceiverId());
             System.out.println("Authenticated user: " + authenticatedUserId);
@@ -198,7 +180,7 @@ public class ChatController {
             }
 
             message.setTimestamp(LocalDateTime.now());
-            message.setRead(false); // Bot messages are also unread by default
+            message.setRead(false);
             Chat savedMessage = chatService.saveMessage(message);
             System.out.println("Bot message saved with ID: " + savedMessage.getId());
 
@@ -218,15 +200,21 @@ public class ChatController {
     public ResponseEntity<?> getBotInfo(@PathVariable String username) {
         try {
             User bot = userRepository.findByUsername(username);
+
             if (bot == null) {
                 return ResponseEntity.notFound().build();
             }
 
+            Long botId = bot.getId();
+            
+            Profile botProfile = profileRepository.findById(botId)
+                .orElseThrow(() -> new RuntimeException("Bot profile not found"));
+
             return ResponseEntity.ok(Map.of(
                 "id", bot.getId(),
                 "username", bot.getUsername(),
-                "profilePictureUrl", bot.getProfilePictureUrl(),
-                "aboutMe", bot.getAboutMe()
+                "profilePictureUrl", botProfile.getProfilePictureUrl(),
+                "aboutMe", botProfile.getAboutMe()
             ));
         } catch (Exception e) {
             System.err.println("Error getting bot info: " + e.getMessage());

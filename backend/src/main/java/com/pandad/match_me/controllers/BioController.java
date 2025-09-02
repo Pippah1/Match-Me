@@ -12,12 +12,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
-import com.pandad.match_me.dto.BioRequestDTO;
-import com.pandad.match_me.dto.BioResponseDTO;
-import com.pandad.match_me.models.User;
+import com.pandad.match_me.dto.requests.BioRequestDTO;
+import com.pandad.match_me.dto.responses.BioResponseDTO;
 import com.pandad.match_me.services.BioService;
+import com.pandad.match_me.utils.SecurityUtils;
 
 import jakarta.validation.Valid;
 
@@ -26,17 +25,6 @@ public class BioController {
 
     @Autowired
     private BioService bioService;
-
-    private Long getAuthenticatedUserId(Authentication auth) { 
-        Object principal = auth.getPrincipal();
-        User authenticatedUser = (User) principal;
-
-        if (auth == null || !auth.isAuthenticated() && !(principal instanceof User)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-
-        return authenticatedUser.getId();
-    }
 
     @GetMapping("/users/{id}/bio")
     public ResponseEntity<?> getBio(@PathVariable("id") Long id, Authentication auth) {
@@ -54,7 +42,7 @@ public class BioController {
 
     @GetMapping("/me/bio")
     public ResponseEntity<?> getOwnBio(Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         BioResponseDTO bio = bioService.getBioByUserId(userId);
         return ResponseEntity.ok(Map.of("bio", bio, "id", userId));
@@ -62,7 +50,7 @@ public class BioController {
 
     @PostMapping("/bio")
     public ResponseEntity<?> createBioMe(@RequestBody @Valid BioRequestDTO requestBio, Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         boolean createdBio = bioService.createBioForUser(userId, requestBio);
 
@@ -75,7 +63,7 @@ public class BioController {
 
     @PatchMapping("/bio")
     public ResponseEntity<?> updateBioMe(@RequestBody BioRequestDTO requestBio, Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         try {
             boolean updated = bioService.updateBioForUser(userId, requestBio);

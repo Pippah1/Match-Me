@@ -3,8 +3,8 @@ package com.pandad.match_me.services;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.pandad.match_me.dto.PreferencesRequestDTO;
-import com.pandad.match_me.dto.PreferencesResponseDTO;
+import com.pandad.match_me.dto.requests.PreferencesRequestDTO;
+import com.pandad.match_me.dto.responses.PreferencesResponseDTO;
 import com.pandad.match_me.exceptions.NoPreferencesFoundException;
 import com.pandad.match_me.exceptions.NoUserFoundException;
 import com.pandad.match_me.models.Preferences;

@@ -36,7 +36,7 @@ public class SecurityConfig {
         .cors(Customizer.withDefaults())
         .csrf(csrf -> csrf.disable())
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/login", "/register", "/uploads/**", "/api/bot/**", "/actuator/health", "/ws/**").permitAll()
+            .requestMatchers("/login", "/register", "/uploads/**", "/api/bot/**", "/actuator/health", "/ws/**", "/graphiql", "/graphql").permitAll()
             .anyRequest().authenticated()
         )
         .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

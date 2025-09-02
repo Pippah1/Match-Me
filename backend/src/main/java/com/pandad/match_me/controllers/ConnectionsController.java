@@ -3,7 +3,6 @@ package com.pandad.match_me.controllers;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,12 +13,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.pandad.match_me.dto.ConnectionResultDTO;
 import com.pandad.match_me.dto.RespondDTO;
-import com.pandad.match_me.models.User;
 import com.pandad.match_me.services.ConnectionsService;
+import com.pandad.match_me.utils.SecurityUtils;
 
 @RestController
 @RequestMapping("/connections")
@@ -27,20 +25,9 @@ public class ConnectionsController {
     @Autowired
     private ConnectionsService service;
 
-    private Long getAuthenticatedUserId(Authentication auth) { 
-        Object principal = auth.getPrincipal();
-        User authenticatedUser = (User) principal;
-
-        if (auth == null || !auth.isAuthenticated() && !(principal instanceof User)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-
-        return authenticatedUser.getId();
-    }
-
     @PostMapping("/request/{id}")
     public ResponseEntity<?> sendRequest(@PathVariable("id") Long receiverId, Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         ConnectionResultDTO result = service.createConnectionDetailed(userId, receiverId);
 
@@ -53,7 +40,7 @@ public class ConnectionsController {
 
     @PostMapping("/dismiss/{id}")
     public ResponseEntity<?> dismissUser(@PathVariable("id") Long dismissedUserId, Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         boolean success = service.dismissUser(userId, dismissedUserId);
         return ResponseEntity.ok(success ? "User dismissed" : "Failed to dismiss user");
@@ -61,7 +48,7 @@ public class ConnectionsController {
 
     @PatchMapping("/respond")
     public ResponseEntity<?> respondToRequest(@RequestBody RespondDTO response, Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         boolean success = service.respondToRequest(response.getRequesterId(), userId, response.getAccept());
         return ResponseEntity.ok(success ? "Response saved" : "Failed to save response");
@@ -69,7 +56,7 @@ public class ConnectionsController {
 
     @GetMapping("requests")
     public ResponseEntity<?> getRequests(Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         List<Long> requests = service.getIncomingRequests(userId);
         return ResponseEntity.ok().body(requests);
@@ -77,7 +64,7 @@ public class ConnectionsController {
 
     @GetMapping("requests/sent")
     public ResponseEntity<?> getSentRequests(Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         List<Long> sent = service.getSentRequests(userId);
         return ResponseEntity.ok().body(sent);
@@ -85,7 +72,7 @@ public class ConnectionsController {
 
     @GetMapping
     public ResponseEntity<?> getConnections(Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         List<Long> connections = service.getConnections(userId);
         return ResponseEntity.ok().body(connections);
@@ -93,7 +80,7 @@ public class ConnectionsController {
 
     @DeleteMapping("/cancel/{id}")
     public ResponseEntity<?> cancelRequest(@PathVariable("id") Long receiverId, Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         boolean success = service.deleteRequest(userId, receiverId);
 
@@ -102,7 +89,7 @@ public class ConnectionsController {
 
     @DeleteMapping("/disconnect/{id}")
     public ResponseEntity<?> disconnect(@PathVariable Long id, Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         boolean success = service.unAddConnection(id, userId);
 

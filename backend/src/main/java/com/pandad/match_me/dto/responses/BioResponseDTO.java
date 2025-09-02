@@ -1,4 +1,4 @@
-package com.pandad.match_me.dto;
+package com.pandad.match_me.dto.responses;
 
 import java.util.List;
 

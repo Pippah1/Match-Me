@@ -38,9 +38,6 @@ public class UserStatusController {
 
     @GetMapping("/unread-messages")
     public ResponseEntity<Map<String, Integer>> getUnreadMessagesCounts(Principal principal) {
-        System.out.println("UserStatusController - getUnreadMessages - Principal: " + principal);
-        System.out.println("UserStatusController - getUnreadMessages - Principal class: " + (principal != null ? principal.getClass().getName() : "null"));
-        System.out.println("UserStatusController - getUnreadMessages - Principal name: " + (principal != null ? principal.getName() : "null"));
 
         if (principal == null) {
             System.out.println("UserStatusController - getUnreadMessages - Principal is null");
@@ -80,9 +77,6 @@ public class UserStatusController {
 
     @PostMapping("/mark-messages-read/{senderId}")
     public ResponseEntity<Void> markMessagesAsRead(@PathVariable Long senderId, Principal principal) {
-        System.out.println("UserStatusController - markMessagesAsRead - Principal: " + principal);
-        System.out.println("UserStatusController - markMessagesAsRead - Principal name: " + (principal != null ? principal.getName() : "null"));
-        System.out.println("UserStatusController - markMessagesAsRead - SenderId: " + senderId);
 
         if (principal == null) {
             System.out.println("UserStatusController - markMessagesAsRead - Principal is null");

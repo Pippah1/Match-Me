@@ -6,8 +6,8 @@ import org.locationtech.jts.geom.Point;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.pandad.match_me.dto.BioRequestDTO;
-import com.pandad.match_me.dto.BioResponseDTO;
+import com.pandad.match_me.dto.requests.BioRequestDTO;
+import com.pandad.match_me.dto.responses.BioResponseDTO;
 import com.pandad.match_me.exceptions.NoBioFoundException;
 import com.pandad.match_me.exceptions.NoUserFoundException;
 import com.pandad.match_me.models.Bio;

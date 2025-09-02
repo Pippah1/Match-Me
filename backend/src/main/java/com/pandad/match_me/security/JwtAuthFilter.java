@@ -33,6 +33,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     FilterChain filterChain) throws ServletException, IOException {
         String authHeader = request.getHeader("Authorization");
         String requestPath = request.getRequestURI();
+        System.out.println(request.getRequestURI());
 
         System.out.println("JWT Filter - Processing request: " + requestPath);
         System.out.println("JWT Filter - Authorization header: " + (authHeader != null ? authHeader.substring(0, Math.min(20, authHeader.length())) + "..." : "null"));

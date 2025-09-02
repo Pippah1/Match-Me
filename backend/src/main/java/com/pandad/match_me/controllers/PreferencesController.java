@@ -10,12 +10,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
-import com.pandad.match_me.dto.PreferencesRequestDTO;
-import com.pandad.match_me.dto.PreferencesResponseDTO;
-import com.pandad.match_me.models.User;
+import com.pandad.match_me.dto.requests.PreferencesRequestDTO;
+import com.pandad.match_me.dto.responses.PreferencesResponseDTO;
 import com.pandad.match_me.services.PreferencesService;
+import com.pandad.match_me.utils.SecurityUtils;
 
 import jakarta.validation.Valid;
 
@@ -24,20 +23,9 @@ public class PreferencesController {
     @Autowired
     private PreferencesService prefService;
 
-    private Long getAuthenticatedUserId(Authentication auth) { 
-        Object principal = auth.getPrincipal();
-        User authenticatedUser = (User) principal;
-
-        if (auth == null || !auth.isAuthenticated() && !(principal instanceof User)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-
-        return authenticatedUser.getId();
-    }
-
     @GetMapping("/me/preferences")
     public ResponseEntity<?> getOwnBio(Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         PreferencesResponseDTO preferences = prefService.getPreferencesByUserId(userId);
 
@@ -46,7 +34,7 @@ public class PreferencesController {
 
     @PostMapping("/preferences")
     public ResponseEntity<?> createPreferences(@RequestBody @Valid PreferencesRequestDTO prefRequest, Authentication auth) {
-        Long userId = getAuthenticatedUserId(auth);
+        Long userId = SecurityUtils.getAuthenticatedUserId(auth);
 
         boolean createdPrefs = prefService.createPreferencesForUser(userId, prefRequest);
 

@@ -24,6 +24,7 @@ Make sure you have these installed on your computer:
 - Node.js (v16 or later) and npm: https://nodejs.org/
 - Docker Desktop: https://www.docker.com/products/docker-desktop
 - PowerShell (built-in on Windows)
+- Postman (to test graphQL)
 
 > **Optional but Recommended:**
 - [Ollama](https://ollama.com/) for running the AI bot locally (instructions below).

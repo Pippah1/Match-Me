@@ -1,0 +1,39 @@
+type User {
+  id: ID
+  username: String
+  bio: Bio
+  profile: Profile
+}
+
+type Bio {
+  id: ID
+  gender: String
+  age: Int
+  languages: [String]
+  interests: [String]
+  county: String
+  user: User
+}
+
+type Profile {
+  id: ID
+  aboutMe: String
+  profilePictureUrl: String
+  user: User
+}
+
+type Query {
+  user(id: ID!): User
+  bio(id: ID!): Bio
+  profile(id: ID!): Profile
+  me: User
+  myBio: Bio
+  myProfile: Profile
+  recommendations: [User]
+  connections: [User]
+}
+
+type Subscription {
+  recommendations: [User!]!
+  connections: [User!]!
+}

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import com.github.javafaker.Faker;
 import com.pandad.match_me.models.Bio;
+import com.pandad.match_me.models.Profile;
 import com.pandad.match_me.models.User;
 import com.pandad.match_me.models.enums.County;
 import com.pandad.match_me.models.enums.Gender;
@@ -20,6 +21,7 @@ import com.pandad.match_me.models.enums.Interests;
 import com.pandad.match_me.models.enums.Languages;
 import com.pandad.match_me.models.enums.Role;
 import com.pandad.match_me.repositories.BioRepository;
+import com.pandad.match_me.repositories.ProfileRepository;
 import com.pandad.match_me.repositories.UserRepository;
 
 @Service
@@ -30,6 +32,9 @@ public class BotUsersService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private ProfileRepository profileRepository;
 
     @Autowired
     private BioRepository bioRepo;
@@ -62,11 +67,6 @@ public class BotUsersService {
                 bot.setEmail(uniqueEmail);
 
                 bot.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
-                Random random = new Random();
-                String aboutMe = aboutMeOptions.get(random.nextInt(aboutMeOptions.size()));
-                bot.setAboutMe(aboutMe);
-                String avatarUrl = "https://robohash.org/" + bot.getUsername() + ".png";
-                bot.setProfilePictureUrl(avatarUrl);
                 bot.setRole(Role.BOT);
 
                 bot.setOnline(true);
@@ -74,6 +74,14 @@ public class BotUsersService {
                 System.out.println("Creating bot user: " + uniqueUsername + " with email: " + uniqueEmail);
                 userRepository.save(bot);
                 System.out.println("Bot user saved successfully: " + bot.getId());
+
+                Profile botProfile = new Profile();
+                botProfile.setUser(bot);
+                Random random = new Random();
+                String aboutMe = aboutMeOptions.get(random.nextInt(aboutMeOptions.size()));
+                botProfile.setAboutMe(aboutMe);
+                String avatarUrl = "https://robohash.org/" + bot.getUsername() + ".png";
+                botProfile.setProfilePictureUrl(avatarUrl);
 
                 Bio botBio = new Bio();
                 botBio.setUser(bot);
@@ -107,6 +115,8 @@ public class BotUsersService {
                 botBio.setCounty(randomCounty);
 
                 botBio.setLocation(randomCounty.getPoint());
+
+                profileRepository.save(botProfile);
 
                 bioRepo.save(botBio);
             }

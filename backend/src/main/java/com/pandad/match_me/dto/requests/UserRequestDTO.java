@@ -1,4 +1,4 @@
-package com.pandad.match_me.dto;
+package com.pandad.match_me.dto.requests;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
